@@ -8122,10 +8122,9 @@ document.addEventListener("input",e=>{const t=e.target,E=GT.spe;if(E&&t.dataset.
   if(GT.sps&&t.dataset.spsw!=null)GT.sps.why=t.value});
 document.addEventListener("change",e=>{const t=e.target,p=cur&&DB.projects.find(x=>x.id===cur.id);if(!p)return;if(GT.spe&&t.dataset.spu!=null){GT.spe.parts[+t.dataset.spu].unit=t.value;return}if(GT.spe&&t.dataset.sps!=null){gtRe(p);return}if(GT.sps&&t.dataset.spsp!=null){gtRe(p)}});
 function spSet(p,bk,fn){const SP={...((p.pk||{}).sp||{})},cur0=SP[bk]?JSON.parse(JSON.stringify(SP[bk].parts)):[{id:"1",share:1,unit:""}];fn(cur0);
-  if(cur0.length<2&&!cur0.some(x=>x.stop))delete SP[bk];else{
-    /* ls: các lần đổi tỷ lệ, để biết đợt thanh toán ghi trước hay sau khi chia (at 0 = gói chia trước khi web ghi lịch sử) */
-    const o=SP[bk],tl=P=>Object.fromEntries(P.map(x=>[x.id,+x.share||0])),ls=o?o.ls||[{at:0,s:tl(o.parts)}]:[],n=tl(cur0);
-    SP[bk]={parts:cur0,ls:ls.length&&JSON.stringify(ls[ls.length-1].s)===JSON.stringify(n)?ls:[...ls,{at:Date.now(),s:n}]}}p.pk={...(p.pk||{}),sp:SP};if(cur!==p)cur.pk=p.pk;persist();gtRe(p)}
+  /* ls: các lần đổi tỷ lệ, để biết đợt thanh toán ghi trước hay sau khi chia (at 0 = gói chia trước khi web ghi lịch sử). Gộp lại thì cất ở pk.spl để lần chia sau còn biết */
+  const SL={...((p.pk||{}).spl||{})},o=SP[bk],tl=P=>Object.fromEntries(P.map(x=>[x.id,+x.share||0])),l0=o?o.ls||[{at:0,s:tl(o.parts)}]:SL[bk]||[],n=tl(cur0),ls=l0.length&&JSON.stringify(l0[l0.length-1].s)===JSON.stringify(n)?l0:[...l0,{at:Date.now(),s:n}];
+  if(cur0.length<2&&!cur0.some(x=>x.stop)){if(o){delete SP[bk];SL[bk]=ls}}else{SP[bk]={parts:cur0,ls};delete SL[bk]}p.pk={...(p.pk||{}),sp:SP,spl:SL};if(cur!==p)cur.pk=p.pk;persist();gtRe(p)}
 /* Số liệu một phần giao: hợp đồng, giá trị, đã thanh toán (đề nghị thanh toán đã duyệt), % khối lượng đã làm theo đợt thanh toán gần nhất.
    hd luôn CHƯA VAT để so được với BOQ, giá vốn. Nguồn, theo thứ tự: đợt thanh toán mới nhất (ghi gồm VAT, chia cho thuế suất ghi trên đợt đó; không ghi thì giữ nguyên) → tổng phiếu so sánh giá → báo giá (hai nguồn sau vốn chưa VAT).
    paid gồm VAT, nên so với tiền đã trả thì nhân lại k */
@@ -8136,7 +8135,7 @@ function spMoney(p,o){const H=pkHd(p,o.g),F=new Set(H.map(h=>h.file)),T=(PY.pid=
 function spKl(g,x){const sp=g.sp,l=sp&&(g.lines||[]).find(l=>l.c===x.c&&(l.t||g.t)===(x.t||g.t)&&(l.pt&&l.pt.k||null)===(x.k||null));return l?(l.pt&&l.pt.ratio?l.q*l.pt.dm:l.q):(+x.q||0)*(sp&&sp.stop?+sp.stop.pct||0:1)}
 /* Giá trị hợp đồng (chưa VAT) của phần gói đang giao = giá trị ghi được × phần đang giao ÷ phần gói mà số đó nói tới:
    - báo giá: tính theo dòng của phần đang giao, đã là phần, dùng thẳng · phiếu so sánh giá: thay khối lượng lúc lập phiếu bằng khối lượng phần đang giao
-   - đợt thanh toán: ghi trước lần chia đầu thì là cả gói; dòng khoá trích từ file hợp đồng thì tính theo ngày lưu hợp đồng. Ghi sau khi chia thì là cả gói hoặc đúng phần theo tỷ lệ lúc ghi: so giá trị ban đầu với giá đã ký (cùng chưa VAT), gần bên nào lấy bên đó. Phần 2 trở đi ký riêng nên luôn là phần
+   - đợt thanh toán: của phần 1 mà ghi trước lần chia đầu thì là cả gói (trừ khi khớp đúng giá của phần: gói từng chia rồi gộp mà không còn lịch sử); dòng khoá trích từ file hợp đồng thì tính theo ngày lưu hợp đồng. Còn lại, phần nào cũng có thể ghi cả gói (báo giá, file hợp đồng ghi đủ khối lượng cả gói) hoặc đúng phần theo tỷ lệ lúc ghi: so giá trị ban đầu với giá đã ký (cùng chưa VAT), gần bên nào lấy bên đó
    - hợp đồng đã dừng: giá trị chốt lúc dừng × % đã làm */
 function spHd(p,o,M){const sp=o.g.sp;if(!sp)return M.hd;const s=sp.share,sl=sp.stop,cu=sl?s/(sl.pct||1):s;
   if(sl&&sl.v0){const x=sl.v0n==null&&M.T.find(x=>{const h=ttCalc(x).hd1;return h>0&&(Math.abs(h-sl.v0)<1||Math.abs(h*cu-sl.v0)<1)});return(sl.v0n!=null?sl.v0n:x?sl.v0/(1+(+(x.data||{}).vat||0)/100):sl.v0)*sl.pct}
@@ -8144,9 +8143,9 @@ function spHd(p,o,M){const sp=o.g.sp;if(!sp)return M.hd;const s=sp.share,sl=sp.s
   if(!M.tt)return b>0?M.hd-cong(x=>+x.q||0)+b:M.hd;
   const t=M.T[0],h=M.h,q=h&&hdQuote(p,h),ls=((((p.pk||{}).sp||{})[sp.base]||{}).ls)||[],L=(t.items||[]).filter(x=>x.s==="hd"),d0=(t.data||{}).hd0,
     khoa=h&&h.at&&(d0===""||d0==null)&&L.length&&L.every(x=>x.hd)&&q&&q.file&&hdFn(q.file)===hdFn(h.file),luc=x=>Date.parse(x||"")||0,moc=luc(khoa?h.at:t.created_at),tr=ls.filter(x=>x.at<=moc).pop();
-  if(!sp.i&&ls.length&&moc&&!tr)return M.hd*s;
   const c=!sl&&tr&&tr.s[sp.id]>0?tr.s[sp.id]:cu,f=q&&(o.O||[]).find(x=>x.q.id===q.id),g=s>0?(b||(f?f.tn:0))/s:0;
-  return M.hd*s/(!sp.i&&g>0&&Math.abs(M.n0-g)<Math.abs(M.n0-g*c)?1:c)}
+  if(!sp.i&&ls.length&&moc&&!tr&&!(g>0&&Math.abs(M.n0-g*cu)<1000))return M.hd*s;
+  return M.hd*s/(g>0&&Math.abs(M.n0-g)<Math.abs(M.n0-g*c)?1:c)}
 /* Khung sửa chia phần ngay dưới dòng gói (tổng tỷ lệ phải bằng 100%) */
 function spEditor(p,o){const g=o.g,bk=g.sp?g.sp.base:g.key,SP=((p.pk||{}).sp||{})[bk],P0=SP?SP.parts:[{id:"1",share:1,unit:gtUnCur(p,g)||""}],E=GT.spe&&GT.spe.k===bk?GT.spe:null;if(!E)return"";
   if(E.row!==g.key)return"";const U=gtUnits(p),tb0=g.sp?g.tb/(g.sp.share||1):g.tb,used=x=>x.id!=="1"&&(ssgOf(p,bk+"#"+x.id).length>0||(p.hdl||[]).some(h=>h.pk.some(k=>String(k.key).endsWith("#"+x.id)&&String(k.key).startsWith(bk)))),rows=E.parts.map((x,i)=>{const lock=!!x.stop;return`<div class="spr${lock?" lk":""}"><span class="spn">Phần ${i+1}</span><select class="fi sel" data-spu="${i}"${lock?" disabled":""}><option value="">— chọn đơn vị —</option>${[...new Set([...U,x.unit].filter(Boolean))].map(u=>`<option${u===x.unit?" selected":""}>${esc(u)}</option>`).join("")}</select><label class="spp"><input class="fi" inputmode="decimal" data-sps="${i}" value="${fm((+x.share||0)*100,1)}"${lock?" disabled":""}><span>%</span></label><span class="spv num">${n0(tb0*(+x.share||0))} đ</span>${lock?`<small class="spl">đã thanh lý, giữ nguyên</small>`:i===0?`<small class="spl">giữ so sánh giá, hợp đồng đã có</small>`:used(x)?`<small class="spl">đã có so sánh giá / hợp đồng</small>`:`<button type="button" class="bcx" data-spdel="${i}" title="Bỏ phần này">×</button>`}</div>`}).join("");
