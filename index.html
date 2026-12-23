@@ -2268,22 +2268,22 @@ html body .t.llb.dtb td:first-child,html body .t.llb.dtb th:first-child{padding-
 .vpbar b{font-weight:700;color:var(--ink)}
 .vpbar .vpk{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--line)}
 .vpbar .vpk i{width:8px;height:8px;border-radius:50%;background:#12A150}.vpbar .vpk.off i{background:#B6B8C2}
-.vpstage{border-radius:28px;background:linear-gradient(180deg,#fff,#F3F4FA);box-shadow:0 0 0 1px var(--line),0 18px 40px -26px rgba(20,22,40,.4);padding:6px 10px 0;overflow:hidden}
+.vpstage{border-radius:28px;background:radial-gradient(120% 90% at 50% 0%,#16246B 0%,#0A1136 48%,#050819 100%);box-shadow:0 0 0 1px rgba(110,140,255,.35),0 18px 50px -22px rgba(40,70,255,.6);padding:6px 10px 0;overflow:hidden}
 .vpstage svg{display:block;width:100%;max-width:1100px;height:auto;margin:0 auto}
 .vpman.live{animation:vpb 2.4s ease-in-out infinite}
 .vpglow{animation:vpg 2.4s ease-in-out infinite}
 @keyframes vpb{50%{transform:translateY(-2px)}}
 @keyframes vpg{50%{opacity:.35}}
 .vplist{display:none;gap:10px;flex-direction:column}
-.vpli{display:flex;gap:12px;align-items:center;padding:10px 14px 10px 10px;border-radius:20px;background:var(--panel);box-shadow:0 0 0 1px var(--line);border-left:6px solid var(--zc)}
+.vpli{display:flex;gap:12px;align-items:center;padding:10px 14px 10px 10px;border-radius:20px;background:linear-gradient(135deg,#0B1236,#16225A);box-shadow:0 0 0 1px rgba(110,140,255,.3);border-left:6px solid var(--zc)}
 .vpli svg{flex:none;width:56px;height:70px}
 .vpli div{min-width:0}
 .vpli h3{margin:0;font-size:12px;font-weight:700;color:var(--zt)}
-.vpli b{display:block;font-size:15px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
-.vpli em{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:2px 10px;border-radius:999px;font-style:normal;font-size:12px;font-weight:700;background:#DDF5E6;color:#0B6B34}
-.vpli em:before{content:"";width:7px;height:7px;border-radius:50%;background:#12A150}
-.vpli.off{border-left-color:#C9CBD3}.vpli.off h3{color:#8C8E97}.vpli.off b{color:#6A6C75}
-.vpli.off em{background:#ECECEF;color:#6A6C75}.vpli.off em:before{background:#B6B8C2}
+.vpli b{display:block;font-size:15px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;color:#fff}
+.vpli em{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:2px 10px;border-radius:999px;font-style:normal;font-size:12px;font-weight:700;background:rgba(46,230,160,.16);color:#7FF0C4}
+.vpli em:before{content:"";width:7px;height:7px;border-radius:50%;background:#2EE6A0}
+.vpli.off{border-left-color:rgba(140,150,200,.45)}.vpli.off h3{color:#8A93B8}.vpli.off b{color:#A9B2D6}
+.vpli.off em{background:rgba(140,150,200,.16);color:#8A93B8}.vpli.off em:before{background:#59628A}
 .vpnote{margin:14px 0 0;font-size:12px;color:var(--ink2)}
 @media(prefers-reduced-motion:reduce){.vpman.live,.vpglow{animation:none}}
 @media(max-width:760px){.vpstage{display:none}.vplist{display:flex}}
@@ -6360,24 +6360,35 @@ function vpHead(cx,cy,k,on,acc){const i=++vpN,w=on?"#FFFFFF":"#EEF0F5",wd=on?"#D
  const eye=x=>on?`<circle cx="${x}" cy="5" r="10" fill="#9FEFF7"/><circle cx="${x}" cy="5" r="7" fill="#0E3F86"/><circle cx="${x}" cy="6" r="4" fill="#1AA6C8"/><circle cx="${x+2.5}" cy="1.5" r="2.4" fill="#fff"/>`:`<path d="M${x-7} 6q7 5 14 0" stroke="#7E8AAE" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
  const brow=x=>on?`<path d="M${x-6} -8q6-5 12 0" stroke="#BDF4FA" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:"";
  const mouth=on?`<path d="M-7 21q7 6 14 0" stroke="#9FEFF7" stroke-width="3" fill="none" stroke-linecap="round"/>`:`<path d="M-5 21h10" stroke="#7E8AAE" stroke-width="2.6" stroke-linecap="round"/>`;
- return`<g class="vpman${on?" live":""}" transform="translate(${cx} ${cy}) scale(${k})"><ellipse cx="0" cy="46" rx="30" ry="6" fill="#000" opacity=".14"/><defs><linearGradient id="vh${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${w}"/><stop offset="1" stop-color="${wd}"/></linearGradient><linearGradient id="vs${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${on?"#2E8BF0":"#4A5675"}"/><stop offset="1" stop-color="${on?"#0B52C8":"#303A57"}"/></linearGradient><clipPath id="vk${i}"><rect x="-41" y="-35" width="82" height="70" rx="34"/></clipPath></defs>`
+ return`<g class="vpman${on?" live":""}" transform="translate(${cx} ${cy}) scale(${k})"${on?"":' opacity=".78"'}><ellipse cx="0" cy="48" rx="40" ry="9" fill="none" stroke="${a}" stroke-width="2" opacity="${on?.85:.4}"/><ellipse cx="0" cy="48" rx="26" ry="5.5" fill="${a}" opacity="${on?.35:.15}"/><defs><linearGradient id="vh${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${w}"/><stop offset="1" stop-color="${wd}"/></linearGradient><linearGradient id="vs${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${on?"#2E8BF0":"#4A5675"}"/><stop offset="1" stop-color="${on?"#0B52C8":"#303A57"}"/></linearGradient><clipPath id="vk${i}"><rect x="-41" y="-35" width="82" height="70" rx="34"/></clipPath></defs>`
  +`<rect x="-41" y="-35" width="82" height="70" rx="34" fill="url(#vh${i})" stroke="${wd}"/><g clip-path="url(#vk${i})"><rect x="-24" y="-41" width="48" height="12" rx="6" fill="${a}"/></g>`
  +`<rect x="-47" y="-11" width="9" height="26" rx="4.5" fill="${a}"/><rect x="38" y="-11" width="9" height="26" rx="4.5" fill="${a}"/><rect x="-45.5" y="-3" width="3" height="10" rx="1.5" fill="${rg}"/><rect x="42.5" y="-3" width="3" height="10" rx="1.5" fill="${rg}"/>`
  +`<path d="M46 11q0 14-16 14" stroke="${gr}" stroke-width="2.4" fill="none"/><circle cx="29" cy="25" r="3" fill="${gr}"/>`
  +`<rect x="-33" y="-24" width="66" height="52" rx="22" fill="url(#vs${i})"/>${eye(-13)}${eye(13)}${brow(-13)}${brow(13)}${mouth}</g>`}
-function vpScene(){const X0=470,Y0=150,SX=190,SY=95,W=140,H=70,D=20,Z=Object.fromEntries(VP_ZN.map(z=>[z[0],z]));
+function vpNeon(z){return z[0]==="bdh"?"#4C8DFF":vpMix(z[2],.18)}
+function vpScene(){const X0=470,Y0=150,SX=190,SY=95,W=140,H=70,D=20;
+ const A=[X0,Y0-133],B=[X0+836,Y0+285],C=[X0+380,Y0+513],E=[X0-456,Y0+95],lp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+ let gr="";for(let k=1;k<12;k++){const t=k/12,a1=lp(A,E,t),b1=lp(B,C,t),a2=lp(A,B,t),b2=lp(E,C,t);gr+=`<line x1="${a1[0]}" y1="${a1[1]}" x2="${b1[0]}" y2="${b1[1]}"/><line x1="${a2[0]}" y1="${a2[1]}" x2="${b2[0]}" y2="${b2[1]}"/>`}
+ let st="";for(let n=0;n<46;n++)st+=`<circle cx="${(n*337)%1306}" cy="${(n*151)%640}" r="${1+(n%3)*.5}" fill="#9DB4FF" opacity="${.18+(n%4)*.12}"/>`;
+ const defs=`<defs><linearGradient id="vfl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101C54"/><stop offset="1" stop-color="#060A22"/></linearGradient><filter id="vgl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter></defs>`;
+ const fl=`<polygon points="${E[0]},${E[1]} ${C[0]},${C[1]} ${C[0]},${C[1]+14} ${E[0]},${E[1]+14}" fill="#050818"/><polygon points="${C[0]},${C[1]} ${B[0]},${B[1]} ${B[0]},${B[1]+14} ${C[0]},${C[1]+14}" fill="#0A1030"/><polygon points="${A} ${B} ${C} ${E}" fill="url(#vfl)" stroke="#4C6BFF" stroke-opacity=".6" stroke-width="1.5"/><g stroke="#6F8CFF" stroke-opacity=".13">${gr}</g><polyline points="${E} ${C} ${B}" fill="none" stroke="#5B7CFF" stroke-width="2.5" opacity=".9"/>`;
  const pos=[];VP_ZN.forEach((z,n)=>{pos.push({z,i:n%4,j:Math.floor(n/4)})});
  pos.sort((a,b)=>(a.i+a.j)-(b.i+b.j));
- const fl=`<polygon points="${X0-456},${Y0+95} ${X0+380},${Y0+513} ${X0+380},${Y0+527} ${X0-456},${Y0+109}" fill="#D9DBE8"/><polygon points="${X0+380},${Y0+513} ${X0+836},${Y0+285} ${X0+836},${Y0+299} ${X0+380},${Y0+527}" fill="#C6C8DB"/><polygon points="${X0},${Y0-133} ${X0+836},${Y0+285} ${X0+380},${Y0+513} ${X0-456},${Y0+95}" fill="#F1F2F8" stroke="#E2E4EF"/>`;
  let tiles="",tags="";
- pos.forEach(o=>{const z=o.z,a=VP_AG.find(q=>q.zone===z[0]),on=!!(a&&a.live),c=on?z[2]:vpMix(z[2],.5),x=X0+(o.i-o.j)*SX,y=Y0+(o.i+o.j)*SY;
-  tiles+=`<g>`+(on?`<ellipse class="vpglow" cx="${x}" cy="${y+8}" rx="${W+24}" ry="${H+18}" fill="${c}" opacity=".22"/>`:"")+
-  `<polygon points="${x-W},${y} ${x},${y+H} ${x},${y+H+D} ${x-W},${y+D}" fill="${vpDk(c,.22)}"/><polygon points="${x},${y+H} ${x+W},${y} ${x+W},${y+D} ${x},${y+H+D}" fill="${c}"/><polygon points="${x},${y-H} ${x+W},${y} ${x},${y+H} ${x-W},${y}" fill="${vpMix(c,on?.78:.82)}" stroke="${vpMix(c,.45)}"/>`+
-  vpBox(x+42,y-5,112,20,"#EBC992","#C79A5E","#D8AE74")+vpBox(x+56,y-25,38,22,"#3A3F58",on?vpMix(z[2],.1):"#B9BBC4","#2B2F45")+`<circle cx="${x-98}" cy="${y-8}" r="12" fill="${on?"#2FA55A":"#8FCBA2"}"/><circle cx="${x-92}" cy="${y-16}" r="8" fill="${on?"#4CC070":"#A9DAB8"}"/><rect x="${x-104}" y="${y-2}" width="12" height="10" rx="2" fill="#B98150"/>`+vpHead(x-38,y-46,1.3,on,z[0]==="bdh"?"#F08A24":z[2])+`</g>`;
-  if(a)tags+=`<g><rect x="${x-92}" y="${y+18}" width="184" height="66" rx="15" fill="#fff" stroke="${vpMix(c,.5)}"/><text x="${x}" y="${y+37}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${on?z[3]:"#8C8E97"}">${esc(z[1])}</text><text x="${x}" y="${y+57}" text-anchor="middle" font-size="16" font-weight="700" fill="${on?"#1B1D2A":"#6A6C75"}">${esc(a.name)}</text><circle cx="${x-42}" cy="${y+71}" r="4.5" fill="${on?"#12A150":"#B6B8C2"}"/><text x="${x-33}" y="${y+75.5}" font-size="12.5" font-weight="700" fill="${on?"#0B6B34":"#6A6C75"}">${on?"Sẵn sàng":"Chưa kích hoạt"}</text></g>`});
- return`<svg viewBox="0 0 1306 690" role="img" aria-label="Văn phòng agent"><g font-family="Arial,Helvetica,sans-serif">${fl}${tiles}${tags}</g></svg>`}
+ pos.forEach(o=>{const z=o.z,a=VP_AG.find(q=>q.zone===z[0]),on=!!(a&&a.live),nz=vpNeon(z),op=on?1:.5,x=X0+(o.i-o.j)*SX,y=Y0+(o.i+o.j)*SY;
+  const tp=`${x},${y-H} ${x+W},${y} ${x},${y+H} ${x-W},${y}`,dk=`${x},${y-H*.7} ${x+W*.7},${y} ${x},${y+H*.7} ${x-W*.7},${y}`;
+  const dx=x+42,dy=y-5,hp=(u,v)=>`${(x+14+56*u).toFixed(1)},${(y-92+28*u+26*v).toFixed(1)}`;
+  let holo=`<polygon points="${x+14},${y-92} ${x+70},${y-64} ${x+70},${y-38} ${x+14},${y-66}" fill="${nz}" fill-opacity="${on?.22:.08}" stroke="${nz}" stroke-opacity="${op}" stroke-width="1.5"/>`;
+  if(on)[[.25,.88],[.5,.6],[.75,.76]].forEach(r=>{holo+=`<polyline points="${hp(.12,r[0])} ${hp(r[1],r[0])}" fill="none" stroke="#BFEFFF" stroke-width="2" stroke-linecap="round"/>`});
+  tiles+=`<g>`+(on?`<ellipse class="vpglow" cx="${x}" cy="${y+10}" rx="${W+10}" ry="${H+8}" fill="${nz}" opacity=".5" filter="url(#vgl)"/>`:"")+
+  `<polygon points="${x-W},${y} ${x},${y+H} ${x},${y+H+D} ${x-W},${y+D}" fill="#080D2B"/><polygon points="${x},${y+H} ${x+W},${y} ${x+W},${y+D} ${x},${y+H+D}" fill="#0E1642"/><polygon points="${tp}" fill="${nz}" fill-opacity="${on?.2:.09}" stroke="${nz}" stroke-opacity="${op}" stroke-width="2"/><polygon points="${dk}" fill="none" stroke="${nz}" stroke-opacity="${op*.3}"/><polyline points="${x-W},${y+D} ${x},${y+H+D} ${x+W},${y+D}" fill="none" stroke="${nz}" stroke-opacity="${op}" stroke-width="2.5"/>`+
+  vpBox(dx,dy,112,20,"#1B2763","#0A1033","#111A4A")+`<polygon points="${dx},${dy-53} ${dx+56},${dy-25} ${dx},${dy+3} ${dx-56},${dy-25}" fill="none" stroke="${nz}" stroke-opacity="${op}" stroke-width="1.5"/>`+holo+
+  `<ellipse cx="${x-102}" cy="${y-2}" rx="15" ry="6" fill="none" stroke="${nz}" stroke-opacity="${op}" stroke-width="1.5"/><circle cx="${x-102}" cy="${y-14}" r="7" fill="${nz}" opacity="${on?.95:.45}"/>`+vpHead(x-38,y-46,1.3,on,nz)+`</g>`;
+  if(a)tags+=`<g><rect x="${x-92}" y="${y+18}" width="184" height="66" rx="14" fill="#0A1033" fill-opacity=".94" stroke="${nz}" stroke-opacity="${on?.95:.45}" stroke-width="1.5"/><text x="${x}" y="${y+37}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${on?vpMix(nz,.45):"#8A93B8"}">${esc(z[1])}</text><text x="${x}" y="${y+57}" text-anchor="middle" font-size="16" font-weight="700" fill="${on?"#FFFFFF":"#A9B2D6"}">${esc(a.name)}</text><circle cx="${x-42}" cy="${y+71}" r="4.5" fill="${on?"#2EE6A0":"#59628A"}"/><text x="${x-33}" y="${y+75.5}" font-size="12.5" font-weight="700" fill="${on?"#7FF0C4":"#8A93B8"}">${on?"Sẵn sàng":"Chưa kích hoạt"}</text></g>`});
+ return`<svg viewBox="0 0 1306 690" role="img" aria-label="Văn phòng agent">${defs}<g font-family="Arial,Helvetica,sans-serif">${st}${fl}${tiles}${tags}</g></svg>`}
+
 function vpView(){const A=VP_AG,on=A.filter(a=>a.live).length;
- const li=VP_ZN.map(z=>{const a=A.find(q=>q.zone===z[0]);if(!a)return"";return`<div class="vpli${a.live?"":" off"}" style="--zc:${z[2]};--zt:${z[3]}"><svg viewBox="-50 -42 100 96" aria-hidden="true">${vpHead(0,0,1,!!a.live,z[0]==="bdh"?"#F08A24":z[2]).replace(/<ellipse[^>]*>/,"")}</svg><div><h3>${esc(z[1])}</h3><b>${esc(a.name)}</b><em>${a.live?"Sẵn sàng":"Chưa kích hoạt"}</em></div></div>`}).join("");
+ const li=VP_ZN.map(z=>{const a=A.find(q=>q.zone===z[0]);if(!a)return"";return`<div class="vpli${a.live?"":" off"}" style="--zc:${vpNeon(z)};--zt:${vpNeon(z)}"><svg viewBox="-50 -42 100 96" aria-hidden="true">${vpHead(0,0,1,!!a.live,z[0]==="bdh"?"#F08A24":z[2]).replace(/<ellipse[^>]*>/g,"")}</svg><div><h3>${esc(z[1])}</h3><b>${esc(a.name)}</b><em>${a.live?"Sẵn sàng":"Chưa kích hoạt"}</em></div></div>`}).join("");
  return`<div class="vh"><div><h1>Văn phòng agent</h1><p>Mỗi chức vụ một khu làm việc; khu sáng là agent đang hoạt động thật</p></div></div>
  <div class="vpbar"><span class="vpk"><i></i><b>${on}</b> đang hoạt động</span><span class="vpk off"><i></i><b>${A.length-on}</b> chưa kích hoạt</span></div>
  <div class="vpstage">${vpScene()}</div><div class="vplist">${li}</div>
