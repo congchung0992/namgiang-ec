@@ -4708,46 +4708,73 @@ const llM=k=>{const a=LLMC[k]||LLMC["4"];return`<span class="llmc" style="--c:${
 const llP=(a,b)=>b>0?fm(a/b*100,1)+"%":"-",llN=x=>Math.abs(x||0)<.5?"-":n0(x),llNhe=()=>matchMedia("(max-width:760px)").matches;
 /* Đơn giá gốc của một dòng BOQ: thành tiền; null = chưa có căn cứ */
 function llGoc(p,code,q){const l=p._gg&&p._gg.L&&p._gg.L[code];if(!l)return null;if(l.r)return l.v==null&&l.n==null?null:q*((+l.v||0)+(+l.n||0));const r=window.NGDGG&&window.NGDGG[l.c];return r&&r.g?q*(l.h==null?1:+l.h)*r.g:null}
+/* Dòng BOQ có phần vật liệu (v) / nhân công (n) không; BOQ chỉ có thành tiền thì coi là có cả hai */
+const llCo=(l,k)=>{const v=l.uVL!=null?l.uVL:l.vl,n=l.uNC!=null?l.uNC:l.nc;return v==null&&n==null?true:(k==="v"?v:n)>0};
+/* Tách đơn giá gốc của dòng ra vật liệu, nhân công (thành tiền). {gop:1}: giá gộp cả hai, không có căn cứ tách; null: gốc chưa đủ phần hoặc chưa có */
+function llTach(p,c,l,q){const r=p._gg&&p._gg.L&&p._gg.L[c],g=llGoc(p,c,q);if(!r||g==null)return null;const du=(a,b)=>(a>0||!llCo(l,"v"))&&(b>0||!llCo(l,"n"));
+  if(r.r){const v=+r.v||0,n=+r.n||0;return du(v,n)?{v:q*v,n:q*n}:r.v!=null&&r.n!=null?{gop:1}:null}
+  const d=(window.NGDGG||{})[r.c]||{},a=+d.vl||0,b=(+d.nc||0)+(+d.may||0);return a+b>0&&du(a,b)?{v:g*a/(a+b),n:g*b/(a+b)}:{gop:1}}
 /* Tiền đã ký thầu phụ theo từng dòng BOQ: đơn giá của đơn vị được chọn trong phiếu so sánh giá đã duyệt, gói đã gắn hợp đồng.
    Khi duyệt phiếu, giá hợp đồng ghi đè vào giá vốn dòng BOQ; giá vốn lúc dự thầu còn trong phiếu (gv) nên lấy lại từ đó để so được lãi trước và sau khi ký */
 /* Tiền đã ký theo dòng BOQ. ph[c] = {s: tiền đã ký, g: giá vốn trước khi ký (lưu trong phiếu), t: phần đã ký v / n}; con: phần của dòng chưa ký, vẫn phải tính vào chi phí dự báo */
-function llKy(p){const by={},kd={},gv0={},con={},cog={},ph={},ngoai=[];let chia=0,n=0,doi=0,doiN=0,cho=0;const seen=new Set(),/* vg: giá vốn riêng của một vật tư thành phần; phần vật liệu còn lại của dòng vẫn phải tính vào dự báo */gh=(c,t,s,g,k,vg)=>{const o=ph[c]||(ph[c]={s:0,k:0,g:0,t:{},vt:null,vs:0,cu:true});o.s+=s;if(k)o.k+=s;if(g==null)o.cu=false;else o.g+=g;if(vg!=null&&t==="v"){o.vt=(o.vt||0)+vg;o.vs+=s}else o.t[t||"*"]=1};
+function llKy(p){const by={},kd={},gv0={},con={},cog={},uoc={},ph={},ngoai=[];let chia=0,n=0,doi=0,doiN=0,cho=0,thieu=0,hut=0,VL=null;const seen=new Set(),gh=(c,t,s,g,k,id)=>{const o=ph[c]||(ph[c]={s:0,k:0,g:0,t:{},gp:{},id:new Set(),cu:true}),tk=t==="v"||t==="n"?t:"*";o.s+=s;if(k)o.k+=s;if(g==null)o.cu=false;else o.g+=g;o.gp[tk]=g==null||(o.t[tk]&&o.gp[tk]==null)?null:(o.gp[tk]||0)+g;o.t[tk]=1;o.id.add(tk+"|"+id)},
+    /* phần vật liệu (nhân công) của dòng đã chốt giá, từ 0 tới 1: dòng tách nhiều loại vật tư, gói chia nhiều đơn vị thì chỉ phần đã chốt; phần còn lại vẫn phải tính vào dự báo. Theo tỷ lệ nên không đổi khi giá vốn dòng bị giá hợp đồng ghi đè */
+    cov=(c,t,o)=>{if(!o.t[t])return 0;if(!VL){VL=new Map();pkList(p).forEach(g=>g.lines.forEach(x=>{const k=x.c+"|"+(x.t||g.t);(VL.get(k)||VL.set(k,[]).get(k)).push([t2(g.key,x.pt&&x.pt.k),x.gv||0,(x.cu||0)*(x.q||0)])}))}const L=VL.get(c+"|"+t)||[];if(L.every(x=>o.id.has(t+"|"+x[0])))return 1;
+      const i=L.some(x=>x[1]>0)?1:2,w=L.reduce((a,x)=>a+x[i],0),d=L.reduce((a,x)=>a+(o.id.has(t+"|"+x[0])?x[i]:0),0);return w>0&&d>0?d/w:1},t2=(g,k)=>g+"|"+(k||""),p0=Object.create(p,{cost:{value:{}}});
   /* gói đã duyệt so sánh giá mà chưa ký hợp đồng: vào dự báo theo giá đã duyệt, không tính là đã ký */
   gtRows(p).D.R.forEach(o=>{const hk=pkHd(p,o.g).length>0;if(!hk&&o.s!=="ok")return;if(hk)n++;const m=spMoney(p,o),r=o.r&&o.r.status==="approved"&&!seen.has(o.r.id)?o.r:null;
     if(r){const D=r.data||{},pick=D.pick||ssgV(r).pick,I=(r.items||[]).filter(x=>x.c&&x.pr&&x.pr[pick]!=null);
-      if(I.length){seen.add(r.id);I.forEach(x=>{const y=qLine(p,x.c),q=+x.q||0;gh(x.c,x.t,(+x.pr[pick]||0)*q,x.gv==null?null:+x.gv*(!x.k&&y&&y.l.qty||q),hk,x.k&&x.gv!=null?+x.gv*q:null);if(!hk)cho+=(+x.pr[pick]||0)*q});
+      if(I.length){seen.add(r.id);I.forEach(x=>{const y=qLine(p,x.c),sp=o.g.sp,ln=sp&&!x.k&&(o.g.lines||[]).find(l=>l.c===x.c&&(l.t||o.g.t)===(x.t||o.g.t)&&!l.pt);/* gói chia nhiều đơn vị: khối lượng theo phần đang giao, kể cả khi chia hoặc dừng giữa chừng sau lúc so sánh giá */const q=ln?ln.q:(+x.q||0)*(sp&&sp.stop?+sp.stop.pct||0:1);
+        gh(x.c,x.t||o.g.t,(+x.pr[pick]||0)*q,x.gv==null?null:+x.gv*(!sp&&!x.k&&y&&y.l.qty||q),hk,t2(o.g.key,x.k));if(!hk)cho+=(+x.pr[pick]||0)*q});
         (D.extra||[]).filter(x=>!x.qid||x.qid===pick).forEach(x=>{const t=x.tt!=null?+x.tt:(+x.q||0)*(+x.pr||0);if(t){ngoai.push({n:x.n||"",t,g:o.g.name,k:hk});if(!hk)cho+=t}});return}}
     if(!hk)return;
-    const L=(o.g.lines||[]).map(l=>[l.c||l.code,l.gv||0,l.t||o.g.t,l.pt&&l.pt.k]),w=L.reduce((a,x)=>a+x[1],0);if(m.hd&&w>0){chia++;L.forEach(([c,g,t,k])=>gh(c,t,m.hd*g/w,null,true,k?g:null))}});
-  Object.entries(ph).forEach(([c,o])=>{const y=qLine(p,c);by[c]=o.s;kd[c]=o.k;con[c]=0;if(!y)return;const cc=lineCost(p,y.l);if(!cc.est&&!o.t["*"]&&!(o.t.n&&pkMot(p,y))){const cv=o.t.v||(o.vt!=null&&Math.abs(cc.v-o.vs)<1)?0:Math.max(0,cc.v-(o.vt||0)),cn=o.t.n?0:cc.n,q=y.l.qty||0,l=p._gg&&p._gg.L&&p._gg.L[c],g=llGoc(p,c,q);con[c]=cv+cn+(cc.m||0);
-    /* cog: phần chưa mua của dòng tính theo đơn giá gốc, để chênh so mục tiêu chỉ do phần đã chốt giá */if(g!=null){const t=cc.v+cc.n+(cc.m||0);cog[c]=l.r&&l.v!=null&&l.n!=null?(o.t.v?0:o.vt!=null?(cc.v>0?q*l.v*cv/cc.v:0):q*l.v)+(o.t.n?0:q*l.n):t>0?g*con[c]/t:0}}
-    if(!cc.est&&o.t.n&&!o.t.v&&pkMot(p,y)&&cc.v>.5&&cc.n>.5){doi+=cc.v;doiN++}
-    if(o.cu&&/^q:/.test(((p.cost||{})[c]||{}).src||""))gv0[c]=o.g+con[c]});
-  return{by,kd,gv0,con,cog,doi,doiN,ngoai,cho,tn:ngoai.reduce((a,x)=>a+x.t,0),tnk:ngoai.reduce((a,x)=>a+(x.k?x.t:0),0),chia,n}}
+    const L=(o.g.lines||[]).map(l=>[l.c||l.code,l.gv||0,l.t||o.g.t,l.pt&&l.pt.k]),w=L.reduce((a,x)=>a+x[1],0);if(m.hd&&w>0){chia++;L.forEach(([c,g,t,k])=>gh(c,t,m.hd*g/w,null,true,t2(o.g.key,k)))}});
+  Object.entries(ph).forEach(([c,o])=>{const y=qLine(p,c);by[c]=o.s;kd[c]=o.k;con[c]=0;if(!y)return;const l=y.l,q=l.qty||0,cc=lineCost(p,l),g=llGoc(p,c,q),mo=pkMot(p,y),qs=/^q:/.test(((p.cost||{})[c]||{}).src||""),e=qs?lineCost(p0,l):cc,gan=(a,b)=>a!=null&&Math.abs(a-b)<1,
+      /* mot: dòng giao cả dòng, một giá gồm cả vật liệu và nhân công */mot=!!(o.t["*"]||(o.t.n&&mo)),mk=o.t["*"]?"*":"n",sv=mot?0:cov(c,"v",o),sn=o.t["*"]?1:cov(c,"n",o),
+      goc=(k,sh,von)=>qs&&sh>0&&o.gp[k]!=null?o.gp[k]/sh:von,V0=goc("v",sv,cc.v),N0=goc("n",sn,cc.n),T0=goc(mk,sn,cc.t),la=(k,sh,von,uoc)=>sh>0?gan(o.gp[k],uoc*sh):gan(von,uoc);
+    /* dòng chưa có giá vốn thật: giá vốn trước khi ký trong phiếu chỉ là số ước tính, kể cả khi web đã ghi giá hợp đồng vào dòng */
+    const u=uoc[c]=!!cc.est||(qs&&(mot?la(mk,sn,cc.t,e.t):la("v",sv,cc.v,e.v)&&la("n",sn,cc.n,e.n)));let c0=0;
+    {const S=mot?null:llTach(p,c,l,q),ro=S&&!S.gop;let k=0,x=0,z=0;
+      /* phần chưa ký: giá vốn dự thầu; giá vốn trống hoặc bằng 0 thì lấy đơn giá gốc của phần đó; đều không có thì đánh dấu thiếu */
+      const phan=(key,von,sh)=>{if(!(sh>1e-9))return;if(!u&&von>0){c0+=von*sh;k+=von*sh;if(ro)x+=S[key]*sh}else if(ro){k+=S[key]*sh;x+=S[key]*sh}else if(llCo(l,key))z=1};
+      if(mot){const sh=1-sn;if(sh>1e-9){if(!u&&T0>0)c0=k=T0*sh;else if(g!=null)k=g*sh;else z=1;if(g!=null)x=g*sh}}
+      else{phan("v",V0,1-sv);phan("n",N0,1-sn);const mm=u?0:cc.m||0;c0+=mm;k+=mm;
+        /* gốc không tách được thì chia theo giá vốn trước khi ký, không theo giá vốn đã bị giá hợp đồng ghi đè */if(g!=null&&!z&&(!ro||mm>0)){const t0=o.cu?o.g+c0:qs?0:cc.t;if(c0<.5)x=0;else if(S&&t0>0)x=g*c0/t0;else z=1}}
+      /* cog: phần chưa mua của dòng tính theo đơn giá gốc, để chênh so mục tiêu chỉ do phần đã chốt giá. Thiếu giá phần còn lại thì không báo thấp hơn mục tiêu: tạm tính bằng đơn giá gốc trừ phần đã ký */
+      if(g!=null){if(z){thieu++;x=Math.max(0,g-o.s);k=Math.max(k,x)}cog[c]=x}else if(z)hut++;
+      con[c]=k}
+    if(!cc.est&&o.t.n&&!o.t.v&&mo&&cc.v>.5&&cc.n>.5){doi+=cc.v;doiN++}
+    if(o.cu&&qs&&!u)gv0[c]=o.g+c0});
+  return{by,kd,gv0,con,cog,uoc,thieu,hut,doi,doiN,ngoai,cho,tn:ngoai.reduce((a,x)=>a+x.t,0),tnk:ngoai.reduce((a,x)=>a+(x.k?x.t:0),0),chia,n}}
 /* Đơn đặt hàng đã duyệt luôn nằm trong một hợp đồng đã có trong dự báo, nên chỉ cộng phần chênh so hợp đồng:
    (tiền đã đặt + phần chưa đặt × giá hợp đồng) − khối lượng BOQ × giá hợp đồng. Dòng không nối được về dòng hợp đồng thì không cộng, chỉ đếm */
 const llUn=u=>BOQ.nz(u||"").replace(/[^a-z0-9]/g,""),llTen=(n,u)=>BOQ.nz(n||"")+"|"+llUn(u);
+/* 1 đơn vị a bằng mấy đơn vị b; không quy đổi được thì null */
+const llQd=(a,b)=>a===b?1:a==="kg"&&b==="tan"?1/1000:a==="tan"&&b==="kg"?1000:null;
 function llDat(p,KY){const R={by:{},t:0,n:0,un:0,unT:0},M=new Map();if(PY.pid!==p.id||!PY.list||!PY.list.some(r=>(!r.kind||r.kind==="pyc")&&r.status==="approved"))return R;
   const TP=new Map();pkList(p).forEach(g=>g.lines.forEach(x=>{if(x.pt&&x.pt.k)TP.set(x.c+"|"+x.pt.k,x.pt.ratio?x.q*x.pt.dm:x.q)}));
   PY.list.forEach(r=>{if((r.kind&&r.kind!=="pyc")||r.status!=="approved")return;(r.items||[]).forEach(x=>{const q=+x.q||0,g=+x.p||0;if(!(q>0&&g>0))return;
-    const h=(x.hdf&&hdFind(p,x.hdf))||hdOfQ(p,x.qid),Q=h&&hdQuote(p,h),iu=llUn(x.u);let K=null;
-    if(Q&&Q.kind!=="thau_phu"){const V=(Q.items||[]).filter(it=>{const a=llUn(it.unit);return a===iu||(a==="tan"&&iu==="kg")||(a==="kg"&&iu==="tan")}),
+    const h=(x.hdf&&hdFind(p,x.hdf))||hdOfQ(p,x.qid),Q=h&&hdQuote(p,h),iu=llUn(x.u),dv=c=>{const y=qLine(p,c);return y?llQd(iu,llUn(y.l.unit)):null};let K=null;
+    if(Q&&Q.kind!=="thau_phu"){const V=(Q.items||[]).filter(it=>llQd(iu,llUn(it.unit))!=null||(x.qcode&&qL(it).some(l=>l.c===x.qcode&&dv(l.c)!=null))),
         A=V.filter(it=>BOQ.nz(it.name||"")===BOQ.nz(x.n||"")||BOQ.nz(hdTen(it))===BOQ.nz(x.n||"")),B=x.qcode?(A.length?A:V).filter(it=>qL(it).some(l=>l.c===x.qcode)):A,C=B.length?B:A;K=C.length===1?C[0]:null}
     if(K){let m=M.get(K);if(!m){const L=qL(K).filter(l=>l.pt!=="n"),W=L.map(l=>{const y=qLine(p,l.c),tp=TP.get(l.c+"|"+(l.pt&&l.pt!=="v"?l.pt:"vs:1"));return y&&KY.by[l.c]!=null?[l.c,(tp!=null?tp:y.l.qty||0)*(+l.f||1)]:null}),vat=Q.vat_included?1+((Q.vat_rate!=null?Q.vat_rate:10)/100):1,pv=K.pv!=null?K.pv:K.p;
-        m=L.length&&W.every(Boolean)&&pv!=null?{W,Q:W.reduce((a,w)=>a+w[1],0),p:pv/vat,q:0,t:0}:null;M.set(K,m)}
-      if(m&&m.Q>0){const a=llUn(K.unit),k=a===iu?1:a==="tan"?1/1000:1000;/* giá trên đơn làm tròn đồng: lệch dưới 1 đồng coi như bằng giá hợp đồng */m.q+=q*k;m.t+=q*(Math.abs(g-m.p*k)<=.51?m.p*k:g);return}}
+        m=L.length&&W.every(Boolean)&&pv!=null?{W,Q:W.reduce((a,w)=>a+w[1],0),p:pv/vat,n:K.pv!=null?(K.pn||0)/vat:0,L,q:0,t:0}:null;M.set(K,m)}
+      /* giá trên đơn có thể theo đơn vị hợp đồng, hoặc theo đơn vị BOQ đã nhân hệ số quy đổi của báo giá (khi chọn từ danh sách giá). Giá khớp cách nào thì hiểu theo cách đó; làm tròn đồng, lệch dưới 1 đồng coi như bằng */
+      if(m&&m.Q>0){const k=llQd(iu,llUn(K.unit)),l=x.qcode?m.L.find(l=>l.c===x.qcode):m.L.every(l=>(+l.f||1)===(+m.L[0].f||1))?m.L[0]:null,u=l?dv(l.c):null,b=u!=null?u*(+l.f||1):null,gan=(z,d)=>z!=null&&Math.abs(g-d*z)<=.51;
+        const w=gan(k,m.p)||(m.n>0&&gan(k,m.p+m.n))?[k,1]:gan(b,m.p)?[b,1]:x.qcode&&b!=null?[b,0]:k!=null?[k,0]:b!=null?[b,0]:null;
+        if(w){m.q+=q*w[0];m.t+=w[1]?q*w[0]*m.p:q*g;return}}}
     R.un++;R.unT+=q*g})});
   M.forEach(m=>{if(!m)return;const d=m.t+Math.max(0,m.Q-m.q)*m.p-m.Q*m.p;if(Math.abs(d)<1)return;R.n++;R.t+=d;m.W.forEach(([c,w])=>R.by[c]=(R.by[c]||0)+d*w/m.Q)});return R}
 function llTinh(p){const K=ntCalc(p),lk=K.last?K.last.lk:{},AC=dcActual(p),ab=AC?AC.by:{},KY=llKy(p),DA=llDat(p,KY),ln={},G={},ord=[];
-  const z=()=>({dt:0,gvd:0,dtd:0,gv:0,dtg:0,fc:0,dtf:0,ky:0,n:0,a:0,ss:0,sn:0,vm:0}),T=z(),add=(O,x)=>O.forEach(o=>{for(const k in x)o[k]+=x[k]});
+  const z=()=>({dt:0,gvd:0,dtd:0,gv:0,dtg:0,fc:0,dtf:0,ky:0,n:0,a:0,ss:0,sn:0,vm:0,vc:0,nc:0}),T=z(),add=(O,x)=>O.forEach(o=>{for(const k in x)o[k]+=x[k]});
   const nh=(h,xo)=>{if(!G[h.code]){G[h.code]={h,xo,a:z(),g:{}};ord.push(h.code)}return G[h.code]};
   let ghi=0,ghiN=0;const k0={h0:0,m:0};
   const mot=(q,dt,c0,est,code,ky,con,kd,cog)=>{const g=llGoc(p,code,q),cd=est?null:c0,/* giá vốn đang nhập 0 mà có đơn giá gốc thì chưa phải là không tốn tiền */z0=ky==null&&cd===0&&g>0,f=ky!=null?ky+(con||0):cd!=null&&!z0?cd:g,x={dt};
     if(ky==null&&g>0&&f===g&&!(dt>0)&&(z0||cd==null)){k0.h0++;k0.m+=g}
-    if(cd!=null){x.gvd=cd;x.dtd=dt}if(g!=null){x.gv=g;x.dtg=dt}if(f!=null){x.fc=f;x.dtf=dt}if(cd!=null){x.ss=cd-f;x.sn=1}if(ky!=null)x.ky=kd||0;/* vượt mục tiêu chỉ tính dòng đã chốt giá; phần chưa mua coi như đúng đơn giá gốc */if(ky!=null&&g!=null)x.vm=ky+(cog||0)-g;return x};
-  K.I.L.forEach(it=>{if(it.h===PSH)return;const H=nh(it.h),q=it.q0||0;let c=it.ct||0;
-    if(KY.gv0[it.code]!=null&&!it.est){const c0=KY.gv0[it.code];ghi+=c0-c;ghiN++;c=c0}
-    const x=mot(q,q*it.u,c,it.est,it.code,KY.by[it.code],(KY.con[it.code]||0)+(DA.by[it.code]||0),KY.kd[it.code],(KY.cog[it.code]||0)+(DA.by[it.code]||0));if(q>0)ln[it.code]={h:it.h.code,q,cd:x.gvd,gv:x.gv};x.n=(lk[it.code]||0)*it.u;x.a=ab[it.code]||0;add([H.a,T,H.g[it.g1]=H.g[it.g1]||z()],x)});
+    if(cd!=null){x.gvd=cd;x.dtd=dt}if(g!=null){x.gv=g;x.dtg=dt}if(f!=null){x.fc=f;x.dtf=dt}if(cd!=null){x.ss=cd-f;x.sn=1}if(ky!=null)x.ky=kd||0;/* vượt mục tiêu chỉ tính dòng đã chốt giá; phần chưa mua coi như đúng đơn giá gốc */if(ky!=null&&g!=null){x.vm=ky+(cog||0)-g;x.nc=1}/* vc: phần chưa chốt giá, dự báo lệch mục tiêu */if(g!=null&&f!=null)x.vc=f-g-(x.vm||0);return x};
+  K.I.L.forEach(it=>{if(it.h===PSH)return;const H=nh(it.h),q=it.q0||0,est=it.est||KY.uoc[it.code];let c=it.ct||0;
+    if(KY.gv0[it.code]!=null&&!est){const c0=KY.gv0[it.code];ghi+=c0-c;ghiN++;c=c0}
+    const x=mot(q,q*it.u,c,est,it.code,KY.by[it.code],(KY.con[it.code]||0)+(DA.by[it.code]||0),KY.kd[it.code],(KY.cog[it.code]||0)+(DA.by[it.code]||0));if(q>0)ln[it.code]={h:it.h.code,q,cd:x.gvd,gv:x.gv};x.n=(lk[it.code]||0)*it.u;x.a=ab[it.code]||0;add([H.a,T,H.g[it.g1]=H.g[it.g1]||z()],x)});
   /* Hạng mục không có dòng chi tiết: chỉ lấy giá vốn nhập thật (xcost), không lấy số ước tính theo tỷ lệ */
   calc(p).hs.forEach(o=>{if(o.cnt||G[o.h.code]||o.h===PSH)return;const r=o.rev||0,c=p.xcost&&p.xcost[o.h.code]&&o.cost>0?o.cost:null;if(!(r>0)&&c==null)return;const code=Object.keys((p._gg&&p._gg.L)||{}).find(k=>k.startsWith(o.h.code+"."));add([nh(o.h,r>0?2:1).a,T],mot(1,r,c,c==null,code))});
   {const ix=c=>{const i=p.hms.findIndex(h=>h.code===c);return i<0?1e9:i};ord.sort((a,b)=>ix(a)-ix(b))}
@@ -4783,6 +4810,8 @@ function llView(p){const S=llTinh(p),{G,ord,T}=S;
   if(S.DA.un)ghi.push(`${S.DA.un} dòng đơn đặt hàng (${n0(S.DA.unT)}) chưa nối được về dòng hợp đồng nên chưa tính chênh lệch.`);
   if(S.k0.h0)ghi.push(`Dự báo có ${n0(S.k0.m)} của ${S.k0.h0} dòng có khối lượng nhưng hợp đồng để giá 0. Nếu không phải làm các dòng này, lãi dự báo tăng thêm đúng số đó.`);
   if(S.KY.tn)ghi.push(`Việc ngoài dòng BOQ đã chốt giá ${n0(S.KY.tn)}: ${esc(ngt)}.`);
+  if(S.KY.thieu)ghi.push(`${S.KY.thieu} dòng mới chốt giá một phần, chưa tách được giá phần còn lại: phần đó tạm tính bằng đơn giá gốc trừ phần đã chốt, không báo thấp hơn mục tiêu.`);
+  if(S.KY.hut)ghi.push(`${S.KY.hut} dòng mới chốt giá một phần, phần còn lại chưa có giá nào nên dự báo chưa gồm phần đó.`);
   if(S.KY.chia)ghi.push(`${S.KY.chia} gói đã ký không có phiếu so sánh giá theo dòng, tiền hợp đồng chia theo tỷ trọng giá vốn (số tạm tính).`);
   if(S.ps)ghi.push(`Phát sinh đã duyệt ${n0(S.ps)} theo dõi riêng, chưa cộng vào bảng vì chưa có giá vốn.`);
   if(S.pn>.5)ghi.push(`Nghiệm thu phát sinh ${n0(S.pn)} chưa cộng vào lãi thực tế.`);
@@ -4805,8 +4834,8 @@ function ll3(p,S){const R=[],vi={},I=new Map();let tien=0,khop=0,noi=0;const cov
     if(N.some(x=>x.gv==null||!(x.gv>0)))return bo("goc");const g0=N[0].gv/N[0].q;if(N.some(x=>x.h!==h||Math.abs(x.gv/x.q-g0)>g0*1e-6))return bo("gop");
     const P=k=>O.filter(o=>o.ph===k),phu=A=>{const L=A.flatMap(o=>o.C);return{du:C.every(c=>L.includes(c)),trung:new Set(L).size<L.length,kl:A.reduce((a,o)=>a+o.kl,0)}},vn=phu(P("vn")),v=phu(P("v")),n=phu(P("n"));
     if(vn.trung||v.trung||n.trung)return bo("trung");
-    /* phần không có phiếu mà giá vốn bằng 0, hoặc dòng giao trọn gói cho nhân công, thì coi là đủ */
-    const khong=k=>C.every(c=>{const y=qLine(p,c),cc=y&&lineCost(p,y.l);return y&&((k==="v"&&pkMot(p,y))||(!cc.est&&(cc.v>0||cc.n>0)&&!(cc[k]>0)))});let K;
+    /* phần không có phiếu thì chỉ coi là đủ khi giá vốn, đơn giá gốc và BOQ đều không có phần đó, hoặc dòng giao trọn gói cho nhân công */
+    const khong=k=>C.every(c=>{const y=qLine(p,c),cc=y&&lineCost(p,y.l);return y&&((k==="v"&&pkMot(p,y))||((cc.est||!(cc[k]>0))&&!((x=>x&&!x.gop?x[k]>0:llCo(y.l,k))(llTach(p,c,y.l,y.l.qty||0)))))});let K;
     if(vn.du)K=vn.kl;else if(n.du&&(v.du||(!P("v").length&&khong("v")))){K=n.kl;if(v.du&&Math.abs(v.kl-n.kl)>n.kl*.05&&n.kl<N.reduce((a,x)=>a+x.q,0)*.98)return bo("lech")}else if(v.du&&!P("n").length&&khong("n"))K=v.kl;else return bo("thieu");
     const Q=N.reduce((a,x)=>a+x.q,0),m=N.reduce((a,x)=>a+x.gv,0),t=O.reduce((a,o)=>a+o.t,0),y=qLine(p,C[0]);C.forEach(c=>cov.add(c));khop+=t;
     R.push({h,C,n:y.l.name||C[0],u:y.l.unit||"",Q,K,g0:m/Q,g1:t/K,dt:N.every(x=>x.cd!=null)?N.reduce((a,x)=>a+x.cd,0):null,m,t,kl:(K-Q)*m/Q,dg:t-K*m/Q})});
@@ -4814,7 +4843,7 @@ function ll3(p,S){const R=[],vi={},I=new Map();let tien=0,khop=0,noi=0;const cov
   R.forEach(x=>{const H=G[x.h]||(G[x.h]=z());[H,T].forEach(o=>{x.dt==null?o.dn+=x.C.length:o.dt+=x.dt;o.m+=x.m;o.t+=x.t;o.kl+=x.kl;o.dg+=x.dg;o.lam+=x.K*x.g0;o.L.push(x)})});
   return{G,T,nl,tong:Object.keys(S.ln).length,co:cov.size,vi,tien,khop}}
 const ll3Vi={"nối":"khoản thanh toán chưa nối được về dòng BOQ",goc:"dòng chưa có đơn giá gốc",gop:"dòng nằm chung một khoản với dòng khác giá gốc",trung:"dòng có nhiều khoản cho cùng một phần việc",lech:"dòng vật tư và nhân công lệch khối lượng khi đang làm dở",thieu:"dòng chưa đủ giá thực cả vật liệu lẫn nhân công"};
-function ll3View(p,S){const vm=S.T.vm,/* thấp hơn mục tiêu là tiết kiệm nên bỏ dấu tô đỏ của số âm */dau=x=>Math.abs(x)<.5?"-":(x>0?"+":"")+n0(x).replace(/\u2060/g,""),do_=x=>x>.5?" lld":"",cau=vm>.5||vm<-.5?`Dự báo khi xong đang <b class="${vm>0?"lld":""}">${vm>0?"vượt":"thấp hơn"} mục tiêu ${n0(Math.abs(vm))}</b>${S.KY.tn?`, chưa kể ${n0(S.KY.tn)} việc ngoài dòng BOQ`:""}; phần chưa mua tính đúng đơn giá gốc.`:"";
+function ll3View(p,S){const vm=S.T.vm,/* thấp hơn mục tiêu là tiết kiệm nên bỏ dấu tô đỏ của số âm */dau=x=>Math.abs(x)<.5?"-":(x>0?"+":"")+n0(x).replace(/\u2060/g,""),do_=x=>x>.5?" lld":"",vc=S.T.vc,cau=vm>.5||vm<-.5?`${n0(S.T.nc)} dòng đã chốt giá đang <b class="${vm>0?"lld":""}">${vm>0?"vượt":"thấp hơn"} mục tiêu ${n0(Math.abs(vm))}</b>${S.KY.tn?`, chưa kể ${n0(S.KY.tn)} việc ngoài dòng BOQ`:""}.${Math.abs(vc)>.5?` Phần chưa chốt giá dự báo theo giá vốn dự thầu, ${vc>0?"cao":"thấp"} hơn mục tiêu ${n0(Math.abs(vc))}, không gộp vào số trên.`:""}`:"";
   const khung=x=>`<section class="card"><div class="llh"><h3>Dự thầu, mục tiêu và thực tế</h3></div>${cau?`<p class="lls">${cau}</p>`:""}${x}</section>`;
   if(!S.AC&&!NGApp.guest)return khung(`<div class="llr">Đang tải đề nghị thanh toán đã duyệt.</div>`);
   const X=ll3(p,S),ghi=[],T=X.T,vi=Object.entries(X.vi);
@@ -4837,7 +4866,7 @@ let HNP=null;
 async function hnNap(){if(NGApp.guest||(HNP&&(HNP.busy||Date.now()-HNP.at<120000)))return;const cu=HNP;HNP={by:cu&&cu.by,at:Date.now(),busy:true};try{const by={};for(let i=0;;i+=1000){const{data,error}=await NGB.sb().from("material_requests").select("id,project_id,kind,status,items,data,created_at").eq("status","approved").order("id").range(i,i+999);if(error)throw error;(data||[]).forEach(x=>(by[x.project_id]=by[x.project_id]||[]).push(x));if((data||[]).length<1000)break}
     HNP={by,at:Date.now(),kq:{}}}catch(e){HNP={by:cu&&cu.by,at:Date.now(),kq:{},err:1}}if(/^#(duyet|ban-tin)$/.test(location.hash))keep(route)}
 function hnVuot(p){if(!(p._gg&&p._gg.L))return null;if(!NGApp.guest&&!(HNP&&HNP.by))return null;const k=HNP&&HNP.kq,d=k&&k[p.id];if(d&&d.v===(window.PKV||0))return d.r;const cu=PY;let r=null;
-  try{PY={...PY,pid:p.id,list:(HNP&&HNP.by&&HNP.by[p.id])||[]};const S=llTinh(p);r={vm:S.T.vm,gv:S.T.gv,tn:S.KY.tn}}catch(e){console.warn("Dự báo so mục tiêu",e)}finally{PY=cu}if(k)k[p.id]={v:window.PKV||0,r};return r}
+  try{PY={...PY,pid:p.id,list:(HNP&&HNP.by&&HNP.by[p.id])||[]};const S=llTinh(p);r={vm:S.T.vm,gv:S.T.gv,tn:S.KY.tn,nc:S.T.nc}}catch(e){console.warn("Dự báo so mục tiêu",e)}finally{PY=cu}if(k)k[p.id]={v:window.PKV||0,r};return r}
 
 /* Màn Đơn giá gốc, mở từ BOQ & Giá vốn */
 const DGG={q:"",m:"",n:60};
@@ -5135,7 +5164,7 @@ const HNX={};
 const hnXem=()=>Math.max(pqTop("duyet"),pqTop("ban-tin"));
 const hnDai=(k,L,n,f)=>(HNX[k]||L.length<=n+1?L:L.slice(0,n)).map(f).join("")+(L.length>n+1?`<button type="button" class="back hnm" data-hnx="${k}">${HNX[k]?"Thu gọn":`Xem thêm ${n0(L.length-n)} việc`}</button>`:"");
 function hnDo(B,now){const R=[],add=(m,p,t,g,go)=>R.push({m,p,t,g,go:go||"da-"+p.id});hnNap();
-  B.forEach(({p,c,ord})=>{const V=hnVuot(p);if(V&&V.vm>=1e7)add(1,p,`Dự báo vượt mục tiêu ${ty(V.vm)} tỷ`,`${fm(V.vm/V.gv*100,1)}% so đơn giá gốc${V.tn>=1e7?`, chưa kể ${ty(V.tn)} tỷ việc ngoài BOQ`:""}`,`da-${p.id}-dc`);
+  B.forEach(({p,c,ord})=>{const V=hnVuot(p);if(V&&V.vm>=1e7)add(1,p,`Giá đã chốt vượt mục tiêu ${ty(V.vm)} tỷ`,`${n0(V.nc)} dòng đã chốt giá, bằng ${fm(V.vm/V.gv*100,1)}% đơn giá gốc cả dự án${V.tn>=1e7?`, chưa kể ${ty(V.tn)} tỷ việc ngoài BOQ`:""}`,`da-${p.id}-dc`);
     const late=ord.filter(o=>o.od<now);if(late.length)add(1,p,`${late.length} vật tư đã quá hạn đặt`,late.slice(0,3).map(o=>o.n).join(", "),`da-${p.id}-mat`);
     c.hs.filter(x=>x.rev>0&&x.cost/x.rev>0.92).forEach(x=>add(1,p,`${x.h.name} lãi mỏng`,`Giá vốn ${fm(x.cost/x.rev*100)}% doanh thu`,`da-${p.id}-boq-${x.h.code.toLowerCase()}`));
     const lw=(p.weeks||{})[wk(addD(now,-7))];if(lw){const r=ppcOf(lw);if(r.ppc!=null&&r.ppc<70){const rs={};lw.tasks.forEach(t=>{if(t.done===false&&t.reason)rs[t.reason]=(rs[t.reason]||0)+1});const top=Object.entries(rs).sort((a,b)=>b[1]-a[1])[0];add(1,p,`Tuần trước chỉ xong ${fm(r.ppc,0)}% việc cam kết`,top?"Lý do nhiều nhất: "+top[0]:"Chưa ghi lý do không xong",`da-${p.id}-week`)}}
