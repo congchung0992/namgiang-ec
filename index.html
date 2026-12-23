@@ -426,6 +426,10 @@ html body .gunpn{width:720px;max-width:92vw;padding:12px}
 .dtv .dtbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
 .dtv .dtnote{margin:0 0 10px;font-size:12px;font-weight:700;color:#92400E}
 .dtv .dtr{cursor:pointer}
+html body .dtv table.t.dtls td .st{white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;width:max-content;max-width:none}
+.dtv table.dtls td.dtx{width:64px;min-width:64px;text-align:center}
+.dtdel{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:14px;background:#FFE7E5;color:#C0141B;font:700 12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer}
+.dtdel svg{width:18px;height:18px}.dtdel:hover,.dtdel[data-ok]{background:#C0141B;color:#fff}.dtdel[data-ok]{width:52px}.dtdel:disabled{opacity:.5}
 .dtv .dtr:hover td{background:#EFF6FF}
 .dtv table.dtb td.llw{min-width:210px;white-space:normal;text-align:left}
 .dtv table.dtls td.llw{white-space:normal;text-align:left}
@@ -9030,8 +9034,15 @@ const dtKhoa=g=>g.st==="trung"||g.st==="truot"||!dgSua();
 async function dtSave(g){try{ngLS("ng_dt",JSON.stringify(dtAll()))}catch(e){}
   if(!dgSua())return;try{const c=NGB.sb();const r=await c.from("dau_thau").upsert({id:g.id,data:g,at:new Date().toISOString()});if(r.error)throw r.error;window.NGDT_LOCAL=false}
   catch(e){const da=window.NGDT_LOCAL;window.NGDT_LOCAL=true;if(!da)ngNote("Chưa lưu được gói thầu lên máy chủ, tạm giữ trên máy này.");const n=document.querySelector("#dtlocal");if(n)n.hidden=false}}
-async function dtXoa(id){const a=dtAll(),i=a.findIndex(x=>x.id===id);if(i<0)return;a.splice(i,1);try{ngLS("ng_dt",JSON.stringify(a))}catch(e){}
-  try{const r=await NGB.sb().from("dau_thau").delete().eq("id",id);if(r.error)throw r.error}catch(e){ngNote("Chưa xoá được trên máy chủ.")}}
+async function dtXoa(id){const g=dtAll().find(x=>x.id===id);if(!g)return false;
+  try{const r=await NGB.sb().from("dau_thau").delete().eq("id",id);if(r.error)throw r.error}catch(e){ngNote("Chưa xoá được gói "+(g.code||"")+" trên máy chủ, gói vẫn còn. Kiểm tra mạng rồi thử lại.");return false}
+  const a=dtAll(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);try{ngLS("ng_dt",JSON.stringify(a))}catch(e){}
+  ngNote("Đã xoá gói "+(g.code||"")+" · "+(g.name||""));return true}
+/* Nút xoá ở từng dòng danh sách Đấu thầu: bấm 2 lần; gói đã trúng gắn với dự án nên không có nút (anh Chung 23/12/2026) */
+const DTX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" vector-effect="non-scaling-stroke"/></svg>';
+document.addEventListener("click",e=>{const b=e.target.closest("[data-dtdel]");if(!b)return;e.stopPropagation();e.preventDefault();if(!dgSua()||b.disabled)return;
+  if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Xoá?";b.title="Bấm lần nữa để xoá hẳn";clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.ok;b.innerHTML=DTX;b.title="Xoá gói thầu"},6000);return}
+  clearTimeout(b._t);b.disabled=true;dtXoa(b.dataset.dtdel).then(()=>{if(/^#dau-thau$/.test(location.hash))keep(route)})},true);
 /* Gắn mã đơn giá gốc: 1) dòng cùng tên + đơn vị đã gắn mã ở dự án trước; 2) tên + đơn vị trùng hẳn tên mã. Một tên ra 2 mã thì bỏ qua. */
 function dtChiMuc(){const H={},N={},R=window.NGDGG||{},put=(o,k,v)=>{if(!(k in o))o[k]=v;else if(o[k]&&o[k].c!==v.c)o[k]=null};
   (DB.projects||[]).forEach(p=>{const L=p._gg&&p._gg.L;if(!L)return;p.hms.forEach(h=>h.lines.forEach(l=>{const m=L[l.code];if(m&&m.c&&R[m.c])put(H,dtK(l.name,l.spec,l.unit),{c:m.c,h:m.h==null?1:+m.h,m:m.m})}))});
@@ -9057,12 +9068,12 @@ const dtNap=()=>dgSua()?`<label class="back sm gtxl" data-tone="save"><svg class
 const dtCanh=()=>`<p class="dtnote" id="dtlocal"${window.NGDT_LOCAL?"":" hidden"}>Máy chủ chưa có bảng Đấu thầu nên gói thầu chỉ đang lưu trên máy này.</p>`;
 function dtView(id){if(!dtXem())return`<div class="vh"><div><h1>Đấu thầu</h1><p>Tài khoản này không có quyền xem giá thầu.</p></div></div>`;
   const g=id&&dtAll().find(x=>x.id===id);if(g)return dtGoi(g);
-  const A=dtAll(),S={lap:0,nop:0,trung:0,truot:0};A.forEach(x=>S[x.st]++);
-  const rows=A.map((x,i)=>{const T=dtCong(x,dtLines(x)),s=DTST[x.st];return`<tr class="dtr" data-go="dau-thau-${x.id}"><td class="llk">${esc(x.code)}</td><td class="llw">${esc(x.name)}</td><td class="llw">${esc(x.cdt||"-")}</td><td class="r">${n0(T.n)}</td><td class="r">${n0(T.thieu)}</td><td class="r"><b>${dtSo(T.chao)}</b></td><td class="r">${dtSo(T.von)}</td><td class="r">${dtSo(T.lai)}</td><td class="r">${dtPc(T.lai,T.chaoCo)}</td><td>${st(s[0],s[1])}</td></tr>`}).join("");
+  const sua=dgSua(),A=dtAll(),S={lap:0,nop:0,trung:0,truot:0};A.forEach(x=>S[x.st]++);
+  const rows=A.map((x,i)=>{const T=dtCong(x,dtLines(x)),s=DTST[x.st];return`<tr class="dtr" data-go="dau-thau-${x.id}"><td class="llk">${esc(x.code)}</td><td class="llw">${esc(x.name)}</td><td class="llw">${esc(x.cdt||"-")}</td><td class="r">${n0(T.n)}</td><td class="r">${n0(T.thieu)}</td><td class="r"><b>${dtSo(T.chao)}</b></td><td class="r">${dtSo(T.von)}</td><td class="r">${dtSo(T.lai)}</td><td class="r">${dtPc(T.lai,T.chaoCo)}</td><td>${st(s[0],s[1])}</td>${sua?`<td class="dtx">${x.st==="trung"?"":`<button type="button" class="dtdel" data-dtdel="${esc(x.id)}" title="Xoá gói thầu" aria-label="Xoá gói ${esc(x.code)}">${DTX}</button>`}</td>`:""}</tr>`}).join("");
   return`<div class="llv dtv" id="dt"><div class="vh"><div><h1>Đấu thầu</h1><p>${A.length?`${S.lap} gói đang lập giá · ${S.nop} đã nộp · ${S.trung} trúng · ${S.truot} trượt`:"Chưa có gói thầu nào. Nạp BOQ mời thầu để lập giá."}</p></div></div>
    <section class="card"><div class="llh"><h3>Gói thầu</h3><div class="dtbar">${dtNap()}</div></div>${dtCanh()}
-   <div class="tw bsw"><table class="t ntt llb dtls"><thead><tr><th>Mã gói</th><th class="llw">Công trình</th><th>Chủ đầu tư</th><th>Số dòng</th><th>Dòng chưa có giá</th><th>Giá chào</th><th>Giá vốn</th><th>Lãi dự thầu</th><th>Tỷ lệ lãi</th><th>Trạng thái</th></tr></thead>
-   <tbody>${rows||`<tr><td colspan="10" class="sub">Chưa có gói thầu.</td></tr>`}</tbody></table></div></section></div>`}
+   <div class="tw bsw"><table class="t ntt llb dtls"><thead><tr><th>Mã gói</th><th class="llw">Công trình</th><th>Chủ đầu tư</th><th>Số dòng</th><th>Dòng chưa có giá</th><th>Giá chào</th><th>Giá vốn</th><th>Lãi dự thầu</th><th>Tỷ lệ lãi</th><th>Trạng thái</th>${sua?`<th>Xoá</th>`:""}</tr></thead>
+   <tbody>${rows||`<tr><td colspan="${sua?11:10}" class="sub">Chưa có gói thầu.</td></tr>`}</tbody></table></div></section></div>`}
 function dtGoi(g){const T=dtCong(g,dtLines(g)),s=DTST[g.st],ro=dtKhoa(g),q=BOQ.nz(DTUI.q).split(/\s+/).filter(Boolean);
   if(DTUI.o1!==g.id){DTUI.o1=g.id;DTUI.op=new Set(g.hms.slice(0,1).map(h=>h.code));DTUI.q="";DTUI.v="bg";DTUI.dong=new Set()}
   if(DTUI.v!=="bg")return dtGoiGia(g,ro);
@@ -9191,7 +9202,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dt]");if(!
   if(["truot","trung","xoa"].includes(a)&&DTUI.arm!==a){DTUI.arm=a;keep(route);setTimeout(()=>{if(DTUI.arm===a){DTUI.arm="";if(/^#dau-thau/.test(location.hash))keep(route)}},6000);return}
   DTUI.arm="";DTUI.msg="";
   if(a==="trung"){dtTrung(g);return}
-  if(a==="xoa"){dtXoa(g.id);location.hash="dau-thau";return}
+  if(a==="xoa"){dtXoa(g.id).then(ok=>{if(ok)location.hash="dau-thau";else keep(route)});return}
   if(a==="gia"){const n=dtGan(g);DTUI.msg=`Đã lấy đơn giá gốc hiện hành cho ${n} dòng. Giá nhập tay giữ nguyên.`}
   else g.st=a==="nop"?"nop":a==="truot"?"truot":"lap";
   dtSave(g);keep(route)});
