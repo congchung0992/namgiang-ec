@@ -2262,6 +2262,31 @@ html body button.xb.xb.xb.sclr[hidden]{display:none!important}
 html body .t.llb.dtb td:first-child,html body .t.llb.dtb th:first-child{padding-left:10px!important}
 @media(max-width:600px){.gtbar .gtseg{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));border-radius:14px;width:100%;height:auto;min-width:0;flex:1 1 100%}.gtbar .gtseg button{white-space:normal;min-width:0;line-height:1.25;padding-top:7px;padding-bottom:7px}}
 @media(max-width:600px){html body .gtbar .gtseg{grid-template-columns:1fr;height:auto!important;max-height:none!important;padding:3px}html body .gtbar .gtseg button{height:auto!important;min-height:38px;justify-content:flex-start;text-align:left}}
+
+/* Văn phòng agent: phòng làm việc nhìn chéo vẽ bằng SVG, mỗi khu một chức vụ */
+.vpbar{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font-size:12px;color:var(--ink2)}
+.vpbar b{font-weight:700;color:var(--ink)}
+.vpbar .vpk{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.vpbar .vpk i{width:8px;height:8px;border-radius:50%;background:#12A150}.vpbar .vpk.off i{background:#B6B8C2}
+.vpoffice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.vpz{position:relative;display:flex;flex-direction:column;border-radius:24px;background:var(--panel);box-shadow:0 0 0 1px var(--line),0 10px 26px -18px rgba(20,22,40,.35);overflow:hidden;min-width:0}
+.vpz h3{margin:0;padding:12px 14px 0;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--zt);display:flex;align-items:center;gap:6px}
+.vpz h3:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--zc);flex:none}
+.vpz svg{display:block;width:100%;height:auto;margin-top:-2px}
+.vpz.off svg{filter:grayscale(1) opacity(.5)}
+.vpz.off h3{color:#8C8E97}.vpz.off h3:before{background:#B6B8C2}
+.vptag{margin:0 12px 12px;padding:10px 12px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px var(--line);min-width:0}
+.vptag b{display:block;font-size:15px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.vptag small{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:var(--ink2);overflow-wrap:anywhere}
+.vptag em{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:2px 10px;border-radius:999px;font-style:normal;font-size:12px;font-weight:700;background:#DDF5E6;color:#0B6B34}
+.vptag em:before{content:"";width:7px;height:7px;border-radius:50%;background:#12A150;animation:vpp 1.8s ease-in-out infinite}
+.vpz.off .vptag em{background:#ECECEF;color:#6A6C75}.vpz.off .vptag em:before{background:#B6B8C2;animation:none}
+.vpz.off .vptag b{color:#6A6C75}
+@keyframes vpp{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.vptag em:before{animation:none}}
+.vpnote{margin:14px 0 0;font-size:12px;color:var(--ink2)}
+@media(max-width:1100px){.vpoffice{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.vpoffice{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 <script>/* Tăng tốc (09/11/2026): định dạng số dùng lại bộ Intl.NumberFormat thay vì tạo mới mỗi lần gọi toLocaleString */
@@ -5102,8 +5127,8 @@ function zKT(){const c=document.getElementById("zkt");if(!c)return;const ok=pqTo
     <div class="zst"><div class="zt${D.odThu.length?" bad":""}"><span>Thu quá hạn</span><b class="num">${n0(D.odThu.length)}<small>khoản</small></b></div><div class="zt${D.odTra.length?" bad":""}"><span>Trả quá hạn</span><b class="num">${n0(D.odTra.length)}<small>khoản</small></b></div></div>
     ${none?`<p class="zem">Chưa có công nợ. Phải thu hiện khi kế toán nhập đợt claim gửi chủ đầu tư; phải trả hiện khi phiếu thanh toán nhà thầu được duyệt.</p>`:`<div class="zrs">${D.thu.length?`<p class="zsh">Sắp đến hạn thu</p>${D.thu.slice(0,3).map(r=>ktRow(r,D,"thu")).join("")}`:""}${D.tra.length?`<p class="zsh">Sắp đến hạn trả</p>${D.tra.slice(0,3).map(r=>ktRow(r,D,"tra")).join("")}`:""}</div>`}`}
 /* ---------- Điều hướng ---------- */
-const TOP=[["home","Tổng quan","tong-quan"],["inbox","Hôm nay","duyet"],["cv","Việc cần xử lý","viec-can-xu-ly"],["boq","Đấu thầu","dau-thau"],["proj","Dự án","du-an"],["kt","Kế toán - Vật tư","cong-no"],["chat","Trò chuyện","tro-chuyen"],["att","Chấm công","cham-cong"],["rep","Báo cáo","bao-cao"],["adm","Quản trị","quan-tri"]];
-const topFor=()=>TOP.filter(t=>t[2]!=="tong-quan").filter(t=>t[2]==="dau-thau"?dtXem():t[2]==="du-an"||(t[2]==="quan-tri"||t[2]==="tro-chuyen"||t[2]==="cham-cong"||t[2]==="viec-can-xu-ly"?window.NGApp&&!NGApp.guest:t[2]==="tong-quan"?canOv():t[2]==="duyet"?hnXem()>0:pqTop(t[2])>0));
+const TOP=[["home","Tổng quan","tong-quan"],["inbox","Hôm nay","duyet"],["cv","Việc cần xử lý","viec-can-xu-ly"],["boq","Đấu thầu","dau-thau"],["proj","Dự án","du-an"],["kt","Kế toán - Vật tư","cong-no"],["chat","Trò chuyện","tro-chuyen"],["att","Chấm công","cham-cong"],["rep","Báo cáo","bao-cao"],["adm","Quản trị","quan-tri"],["sky","Văn phòng agent","van-phong-agent"]];
+const topFor=()=>TOP.filter(t=>t[2]!=="tong-quan").filter(t=>t[2]==="dau-thau"?dtXem():t[2]==="du-an"||(t[2]==="quan-tri"||t[2]==="tro-chuyen"||t[2]==="cham-cong"||t[2]==="viec-can-xu-ly"||t[2]==="van-phong-agent"?window.NGApp&&!NGApp.guest:t[2]==="tong-quan"?canOv():t[2]==="duyet"?hnXem()>0:pqTop(t[2])>0));
 /* Màn quản trị: Tổng giám đốc phân quyền; máy chủ tự từ chối nếu không đủ quyền */
 const ROLES=[["cht","Chỉ huy trưởng"]];let admPid="";
 /* Vai trò toàn công ty (áp cho mọi dự án); riêng Chỉ huy trưởng phân theo từng công trường */
@@ -6315,6 +6340,31 @@ document.addEventListener("mousemove",e=>{if(true)return;const B=document.body,o
 document.addEventListener("click",e=>{if(!ngWide())return;if(e.target.closest("[data-ngboard]")){e.stopPropagation();ngBoard();return}if(e.target.closest(".ngside .ngit[data-go]"))ngBoard(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")ngBoard(false)});
 
+/* Văn phòng agent. Thêm agent mới = thêm 1 dòng vào VP_AG (zone trùng id khu ở VP_ZN). live:true chỉ khi agent thật sự chạy; việc đang làm (task) chỉ ghi khi có dữ liệu thật. */
+const VP_ZN=[["bdh","Ban điều hành","#0A2486","#0A2486"],["kh","Kế hoạch – Chi phí","#C21FC9","#8E1496"],["hd","Hợp đồng – Tài chính","#0E9F9A","#0A6E6A"],["kt","Kế toán – Vật tư","#BE185D","#9D174D"],["tc","Thi công","#F08A24","#A0560B"],["kc","Kỹ thuật – Chất lượng","#2D3CE6","#1E2BC4"],["at","An toàn","#12A150","#0B6B34"],["hs","Hồ sơ","#8B5CF6","#6D3FD0"]];
+const VP_AG=[
+ {id:"tro-ly-nam-giang",zone:"bdh",name:"Trợ lý Nam Giang",role:"Trợ lý chung",desc:"Trả lời và làm việc trực tiếp với dữ liệu web qua Supabase",live:true},
+ {id:"kh",zone:"kh",name:"Trợ lý Kế hoạch",role:"Chưa kích hoạt",desc:"BOQ, giá vốn, tiến độ, bóc tách giao thầu"},
+ {id:"hd",zone:"hd",name:"Trợ lý Hợp đồng",role:"Chưa kích hoạt",desc:"Hợp đồng, thanh toán, dòng tiền"},
+ {id:"kt",zone:"kt",name:"Trợ lý Kế toán",role:"Chưa kích hoạt",desc:"Công nợ, phiếu đề nghị, vật tư"},
+ {id:"tc",zone:"tc",name:"Trợ lý Thi công",role:"Chưa kích hoạt",desc:"Nhật ký công trường, khối lượng thực hiện"},
+ {id:"kc",zone:"kc",name:"Trợ lý Kỹ thuật",role:"Chưa kích hoạt",desc:"Bản vẽ, nghiệm thu, hồ sơ chất lượng"},
+ {id:"at",zone:"at",name:"Trợ lý An toàn",role:"Chưa kích hoạt",desc:"An toàn lao động, kiểm tra hiện trường"},
+ {id:"hs",zone:"hs",name:"Trợ lý Hồ sơ",role:"Chưa kích hoạt",desc:"Lưu trữ, tra cứu hồ sơ dự án"}];
+function vpRoom(c,on){const k=on?c:"#9A9CA6";
+ return`<svg viewBox="0 0 320 200" role="img" aria-hidden="true"><polygon points="20,125 160,70 160,8 20,62" fill="#E9EBF3"/><polygon points="160,70 300,125 300,62 160,8" fill="#F4F5FA"/><polygon points="160,70 300,125 160,184 20,125" fill="#DADDEA"/><polygon points="160,78 288,125 160,176 32,125" fill="#E8EAF2"/>
+ <polygon points="40,50 100,28 100,52 40,74" fill="${k}" opacity=".18"/><polygon points="200,28 262,52 262,74 200,50" fill="#fff" opacity=".8"/>
+ <polygon points="130,124 182,104 234,124 182,144" fill="#B9906A"/><polygon points="130,124 182,144 182,154 130,134" fill="#8F6D4D"/><polygon points="182,144 234,124 234,134 182,154" fill="#A07A57"/>
+ <polygon points="168,104 192,96 204,100 180,108" fill="#2B2D3A"/><polygon points="168,104 180,108 180,118 168,114" fill="${k}"/><polygon points="180,108 204,100 204,110 180,118" fill="#3B3E52"/>
+ <ellipse cx="100" cy="150" rx="22" ry="7" fill="#000" opacity=".12"/>
+ <rect x="84" y="110" width="32" height="40" rx="14" fill="${k}"/><rect x="84" y="128" width="32" height="8" fill="#fff" opacity=".35"/>
+ <circle cx="100" cy="98" r="19" fill="#FFE2C4"/><path d="M80 96a20 20 0 0 1 40 0z" fill="#F7B500"/><rect x="76" y="94" width="48" height="6" rx="3" fill="#F7B500"/><rect x="94" y="76" width="12" height="8" rx="3" fill="#E2A200"/>
+ <circle cx="93" cy="106" r="2.6" fill="#2B2D3A"/><circle cx="107" cy="106" r="2.6" fill="#2B2D3A"/><path d="M95 113q5 4 10 0" stroke="#2B2D3A" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`}
+function vpView(){const A=VP_AG,on=A.filter(a=>a.live).length;
+ return`<div class="vh"><div><h1>Văn phòng agent</h1><p>Mỗi chức vụ một khu làm việc; khu sáng là agent đang hoạt động thật</p></div></div>
+ <div class="vpbar"><span class="vpk"><i></i><b>${on}</b> đang hoạt động</span><span class="vpk off"><i></i><b>${A.length-on}</b> chưa kích hoạt</span></div>
+ <div class="vpoffice">${VP_ZN.map(z=>{const a=A.filter(x=>x.zone===z[0]);return a.map(x=>`<section class="vpz${x.live?"":" off"}" style="--zc:${z[2]};--zt:${z[3]}"><h3>${esc(z[1])}</h3>${vpRoom(z[2],x.live)}<div class="vptag"><b>${esc(x.name)}</b><small>${esc(x.live&&x.task?x.task:x.desc)}</small><em>${x.live?"Sẵn sàng":"Chưa kích hoạt"}</em></div></section>`).join("")}).join("")}</div>
+ <p class="vpnote">Sau này Trợ lý Nam Giang tách thành các agent theo chức vụ: mỗi agent mới chỉ cần thêm một dòng vào danh sách.</p>`}
 function route(){let h=(location.hash||"#trang-chu").slice(1);if(h==="du-an"){h="trang-chu";try{history.replaceState(null,"","#trang-chu")}catch(e){}setTimeout(()=>{try{ngGoOpen()}catch(e){}},250)}if(["ban-tin","duyet","bao-cao"].includes(h)&&(h==="bao-cao"?pqTop(h):hnXem())<1)h="du-an";let top="tong-quan",html="";cur=null;
   if(h==="trang-chu"||h==="tong-quan"){top="trang-chu";if(!canOv()){html=ngHome();setTimeout(ngHomeGo,0)}}
   else if(h==="du-an"){top="du-an";html=projList()}
@@ -6322,6 +6372,7 @@ function route(){let h=(location.hash||"#trang-chu").slice(1);if(h==="du-an"){h=
   else if(h==="cong-no"&&pqTop("cong-no")>0){top="cong-no";html=ktView()}
   else if(/^cham-cong(-|$)/.test(h)){top="cham-cong";html=attView(h.slice(10))}
   else if(/^tro-chuyen(-|$)/.test(h)){top="tro-chuyen";html=chView(h.slice(11))}
+  else if(h==="van-phong-agent"&&window.NGApp&&!NGApp.guest){top="van-phong-agent";html=vpView()}
   else if(h==="bao-cao"){top="bao-cao";html=report()}
   else if(h==="viec-can-xu-ly"&&window.NGApp&&!NGApp.guest){top="viec-can-xu-ly";html=cvView()}
   else if(h==="duyet"||h==="ban-tin"){top="duyet";html=homNay()}
