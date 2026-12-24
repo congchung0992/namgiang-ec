@@ -1,3 +1,4 @@
+import { chanAgent } from "../_shared/agent.ts";
 // Supabase Edge Function: ai-peek
 // Đọc sơ bộ báo giá khi tải lên (anh Chung chốt 07/11/2026): chỉ lấy ngày, tên công ty, nội dung cung cấp để web đặt tên file
 // 20261107-TenCongTy-NoiDungCungCap; phân tích giá kỹ để lúc bấm lập so sánh giá (hàm ai, action extract). Người gọi phải đăng nhập.
@@ -32,6 +33,7 @@ const fileBlock = (mime: string, data: string) => mime === "application/pdf"
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ error: "bad_request" }, 405);
+  if (await chanAgent(req)) return json({ error: "forbidden" }, 403);
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (laKetNoi(token)) return json({ error: "ket_noi_chi_doc" }, 403);

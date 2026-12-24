@@ -1,3 +1,4 @@
+import { chanAgent } from "../_shared/agent.ts";
 // Supabase Edge Function: ai-name
 // Gợi ý tên phần giao thầu (anh Chung chốt 07/11/2026): mỗi công tác BOQ tách vật tư / nhân công thì Claude đặt tên ngắn, đúng nghề
 // cho từng phần (vật tư gì, nhân công làm gì); người dùng sửa lại trên web nếu sai. Người gọi phải đăng nhập.
@@ -29,6 +30,7 @@ const SCHEMA = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ error: "bad_request" }, 405);
+  if (await chanAgent(req)) return json({ error: "forbidden" }, 403);
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (laKetNoi(token)) return json({ error: "ket_noi_chi_doc" }, 403);

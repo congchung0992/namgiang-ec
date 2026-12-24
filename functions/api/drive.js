@@ -328,8 +328,18 @@ async function move(api, tok, id, folder0, sub0) {
 export async function onRequest({ request, env }) {
   const url = new URL(request.url), action = url.searchParams.get("action") || "";
   const connected = !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.GOOGLE_REFRESH_TOKEN);
+  const auth = request.headers.get("authorization") || "";
+  if (!/^Bearer .+/.test(auth)) return json({ error: "auth" }, 401);
+  const api = sb(auth);
+  try {
+    const r = await api("rpc/la_agent", { method: "POST", body: "{}" });
+    if (r.status === 401) return json({ error: "auth" }, 401);
+    // Máy chủ chưa chạy migration thì chưa có tài khoản agent nào: chỉ riêng lỗi "chưa có hàm" được qua, lỗi khác vẫn chặn.
+    const kq = await r.json().catch(() => null);
+    const chuaCoHam = r.status === 404 && !!kq && ["PGRST202", "42883"].includes(kq.code);
+    if (!chuaCoHam && (!r.ok || kq !== false)) return json({ error: "forbidden" }, 403);
+  } catch { return json({ error: "forbidden" }, 403); }
   if (action === "status") {
-    if (!/^Bearer .+/.test(request.headers.get("authorization") || "")) return json({ error: "auth" }, 401);
     if (!connected) return json({ connected: false, reason: "chua_ket_noi" });
     try { await googleToken(env); return json({ connected: true }); } // thử xin quyền thật, khoá hết hạn thì báo ngay
     catch (e) { console.error("drive status", e && e.message); return json({ connected: false, reason: "google_auth" }); }
@@ -337,9 +347,6 @@ export async function onRequest({ request, env }) {
   const origin = request.headers.get("origin");
   if (origin && new URL(origin).host !== url.host) return json({ error: "origin" }, 403);
   if (!connected) return json({ error: "chua_ket_noi" }, 503);
-  const auth = request.headers.get("authorization") || "";
-  if (!/^Bearer .+/.test(auth)) return json({ error: "auth" }, 401);
-  const api = sb(auth);
   let cached = null;
   const tok = async () => cached || (cached = await googleToken(env));
   try {

@@ -1,3 +1,4 @@
+import { chanAgent } from "../_shared/agent.ts";
 // Supabase Edge Function: geo
 // Địa điểm chấm công (anh Chung yêu cầu 08/11/2026): tìm địa chỉ theo tên và đọc link Google Maps (kể cả link rút gọn maps.app.goo.gl
 // khi chia sẻ định vị từ điện thoại) ra toạ độ. Người gọi phải đăng nhập. Chỉ đi theo link của Google, không tải trang nào khác.
@@ -25,6 +26,7 @@ const placeName = (u: string) => { let t = u; try { t = decodeURIComponent(u); }
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ error: "bad_request" }, 405);
+  if (await chanAgent(req)) return json({ error: "forbidden" }, 403);
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (laKetNoi(token)) return json({ error: "ket_noi_chi_doc" }, 403);
   if (!token) return json({ error: "auth" }, 401);

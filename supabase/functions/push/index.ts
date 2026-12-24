@@ -1,3 +1,4 @@
+import { chanAgent } from "../_shared/agent.ts";
 // Supabase Edge Function: push
 // Gửi thông báo đẩy (Web Push) tới mọi máy người nhận đã bật thông báo, ngay khi có dòng mới trong bảng notifications.
 // Trigger notif_push (pg_net) gọi hàm này kèm khoá riêng x-cron-key (app_secrets "cron_key"); khoá VAPID lưu ở app_secrets.
@@ -9,6 +10,7 @@ const SITE = "https://namgiang-ec.pages.dev/";
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
 
 Deno.serve(async (req) => {
+  if (await chanAgent(req)) return json({ error: "forbidden" }, 403);
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: S } = await admin.from("app_secrets").select("name,value").in("name", ["cron_key", "vapid_public", "vapid_private"]);
   const k: Record<string, string> = Object.fromEntries((S || []).map((x: any) => [x.name, x.value]));

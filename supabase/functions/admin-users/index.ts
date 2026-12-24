@@ -1,3 +1,4 @@
+import { chanAgent } from "../_shared/agent.ts";
 // Supabase Edge Function: admin-users
 // Ban giám đốc tạo, đặt lại mật khẩu, khoá/mở và xoá tài khoản đăng nhập; HCNS (khi có quyền Tài khoản nhân viên) tạo, đặt lại mật khẩu, sửa thông tin tài khoản nhân viên.
 // Chỉ máy chủ mới có khoá quản trị (SUPABASE_SERVICE_ROLE_KEY, Supabase tự cấp cho Edge Function).
@@ -19,6 +20,7 @@ const laKetNoi = (t: string) => {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ error: "bad_request" }, 405);
+  if (await chanAgent(req)) return json({ error: "forbidden" }, 403);
   const url = Deno.env.get("SUPABASE_URL")!, service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 

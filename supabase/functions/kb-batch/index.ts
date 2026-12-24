@@ -1,3 +1,4 @@
+import { chanAgent } from "../_shared/agent.ts";
 // Supabase Edge Function: kb-batch
 // Đợt chạy theo lịch (pg_cron gọi lúc 6:00 và 13:00 giờ Việt Nam, kèm khoá riêng trong app_secrets "cron_key"):
 // chép nguyên văn PDF scan đang chờ (kb_docs.status = 'wait', file trong Storage kb-inbox), rồi tóm tắt và điền hồ sơ dự án
@@ -132,6 +133,7 @@ async function kbBatch(env: any) {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "bad_request" }, 405);
+  if (await chanAgent(req)) return json({ error: "forbidden" }, 403);
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
   const cron = req.headers.get("x-cron-key") || "";
   const { data } = await admin.from("app_secrets").select("name,value").in("name", ["cron_key", "claude", "claude_model", "claude_models"]);

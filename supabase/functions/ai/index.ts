@@ -1,3 +1,4 @@
+import { chanAgent } from "../_shared/agent.ts";
 // Supabase Edge Function: ai
 // Gọi Claude (Anthropic) cho web: đọc báo giá (extract), ghép dòng với BOQ (match, match_lines), gợi ý thư mục khi tải file (classify),
 // trợ lý chat (chat), kiểm tra khoá (ping). Khoá Claude do Ban giám đốc dán ở màn Quản trị, lưu trong bảng app_secrets
@@ -293,6 +294,7 @@ let keyCache: { v: string; m: string; cm: string; at: number } | null = null;
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ error: "bad_request" }, 405);
+  if (await chanAgent(req)) return json({ error: "forbidden" }, 403);
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
   // Lượt chạy theo lịch (pg_cron gọi kèm khoá riêng trong app_secrets): chép bản scan, tóm tắt tài liệu
   const cron = req.headers.get("x-cron-key");

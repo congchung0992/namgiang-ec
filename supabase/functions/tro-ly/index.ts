@@ -1,3 +1,4 @@
+import { chanAgent } from "../_shared/agent.ts";
 // Supabase Edge Function: tro-ly – cổng MCP CHỈ ĐỌC để trợ lý (Claude Code) tra dữ liệu web Nam Giang E&C.
 // Đăng nhập bằng Supabase OAuth (người dùng bấm đồng ý ở /oauth/consent). Deploy với verify_jwt = false: tự kiểm token ở đây.
 // Ghi bị chặn ở cơ sở dữ liệu (migration 20261224_tro_ly_cong_noi_chi_doc), không trông vào việc cổng không có công cụ ghi.
@@ -19,8 +20,9 @@ const CONG_CU: [keyof typeof C, string, Record<string, z.ZodType>][] = [
   ["doc_ho_so", "Đọc nội dung chữ của một hồ sơ theo file_id (lấy từ ho_so).", { file_id: z.string(), trang }],
 ];
 
-Deno.serve(pipeline([withOAuthProtectedResource(), withSupabase({ auth: "user" })], (req: Request, { supabase }: { supabase: unknown }) =>
-  createMcpHandler(() => {
+Deno.serve(pipeline([withOAuthProtectedResource(), withSupabase({ auth: "user" })], async (req: Request, { supabase }: { supabase: unknown }) => {
+  if (await chanAgent(req)) return new Response("forbidden", { status: 403 });
+  return createMcpHandler(() => {
     const server = new McpServer({ name: "tro-ly-nam-giang", version: "0.1.0" });
     for (const [ten, moTa, vao] of CONG_CU) {
       server.registerTool(ten, { description: moTa, inputSchema: z.object(vao), annotations: { readOnlyHint: true } }, async (a: unknown) => {
@@ -33,5 +35,5 @@ Deno.serve(pipeline([withOAuthProtectedResource(), withSupabase({ auth: "user" }
       });
     }
     return server;
-  }).fetch(req)
-));
+  }).fetch(req);
+}));
