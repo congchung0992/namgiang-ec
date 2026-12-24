@@ -3,7 +3,7 @@
     "tro-ly-nam-giang": {
       "type": "http",
       "url": "https://omzyspsszmitcnejsmxq.supabase.co/functions/v1/tro-ly",
-      "oauth": { "clientId": "DIEN_SAU_KHI_BAT_OAUTH", "callbackPort": 8123 }
+      "oauth": { "clientId": "5a05aaa2-1a63-429e-9d4f-b21f45c83491", "callbackPort": 8123 }
     }
   }
 }
