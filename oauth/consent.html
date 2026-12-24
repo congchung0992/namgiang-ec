@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Cho phép Trợ lý kết nối · Nam Giang E&amp;C</title>
+<link rel="icon" href="/img/fav-32.png">
+<style>
+:root{--bg:#ECECEE;--ink:#16171C;--muted:#5F616B;--navy:#0A2486;--red:#E1141B;--f:Arial,"Helvetica Neue",Helvetica,sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+b,strong{font-weight:700}
+body{min-height:100vh;display:grid;place-items:center;padding:20px 16px;background:radial-gradient(70% 55% at 15% 10%,#E4E7FB,transparent),radial-gradient(60% 50% at 90% 95%,#F6E4EF,transparent),var(--bg);color:var(--ink);font:400 15px/1.5 var(--f)}
+main{width:min(440px,100%);background:#fff;border-radius:28px;padding:28px 26px;box-shadow:0 30px 70px -36px rgba(40,40,140,.45);overflow-wrap:anywhere}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.brand img{width:48px;height:48px}
+.brand b{display:block;color:var(--navy);font-size:15px}
+.brand span{color:var(--muted);font-size:12px}
+h1{font-size:22px;line-height:1.3;color:var(--navy);margin-bottom:8px}
+p{color:var(--muted)}
+ul{list-style:none;padding:0;margin:16px 0}
+li{display:flex;gap:10px;padding:10px 0;border-top:1px solid #ECEDF3}
+li i{font-style:normal;font-weight:700;flex:none;width:76px}
+li.ok i{color:#0F7A38}
+li.no i{color:var(--red)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;background:#F3F4FA;border-radius:16px;padding:14px 16px;font-size:12px}
+dt{color:var(--muted)}
+dd{font-weight:700}
+label{display:block;font-size:12px;color:var(--muted);margin-top:12px}
+input{display:block;width:100%;height:48px;margin-top:4px;padding:0 16px;border:0;border-radius:14px;background:#F3F4FA;box-shadow:inset 0 0 0 1px #E3E5F2;font:400 15px var(--f);color:var(--ink)}
+input:focus{outline:2px solid #4E6BFF;background:#fff}
+button{width:100%;min-height:50px;margin-top:12px;border:0;border-radius:16px;font:700 15px var(--f);cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+button:focus-visible{outline:3px solid #4E6BFF;outline-offset:2px}
+.go{background:var(--navy);color:#fff}
+.out{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px #D5D7E6}
+.link{min-height:36px;background:none;color:var(--navy);font-size:12px;text-decoration:underline}
+.warn{margin-top:14px;padding:12px 14px;border-radius:14px;background:#FDECEC;color:#9B0D12;font-size:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="/img/logo-round.svg?v=2" alt=""><div><b>Nam Giang E&amp;C</b><span>Cổng nối Trợ lý, chỉ đọc</span></div></div>
+
+  <section id="wait"><p role="status">Đang tải…</p></section>
+
+  <section id="login" hidden>
+    <h1>Đăng nhập để tiếp tục</h1>
+    <p>Dùng tài khoản web Nam Giang.</p>
+    <form id="lf">
+      <label>Tên đăng nhập hoặc email<input id="u" autocomplete="username" autocapitalize="none" required></label>
+      <label>Mật khẩu<input id="p" type="password" autocomplete="current-password" required></label>
+      <button class="go" type="submit">Đăng nhập</button>
+    </form>
+  </section>
+
+  <section id="ask" hidden>
+    <h1>Cho phép đọc dữ liệu?</h1>
+    <p>Ứng dụng đọc bằng tài khoản của bạn, trong phạm vi bạn được xem.</p>
+    <ul>
+      <li class="ok"><i>Được đọc</i><span>Dự án, BOQ, đơn giá gốc, gói thầu, phiếu vật tư, tiến độ, hồ sơ.</span></li>
+      <li class="no"><i>Không thể</i><span>Ghi, sửa, xoá hay duyệt bất cứ thứ gì.</span></li>
+    </ul>
+    <dl>
+      <dt>Ứng dụng</dt><dd id="app"></dd>
+      <dt>Trả về</dt><dd id="back"></dd>
+      <dt>Tài khoản</dt><dd id="who"></dd>
+    </dl>
+    <div class="warn" id="far" hidden>Địa chỉ trả về không nằm trên máy của bạn. Trang này không cho đồng ý.</div>
+    <div class="warn" id="notin" hidden>Tài khoản này chưa được mở cổng nối, đồng ý xong cũng chưa đọc được dữ liệu.</div>
+    <button class="go" id="yes" type="button">Cho phép đọc</button>
+    <button class="out" id="no" type="button">Từ chối</button>
+    <button class="link" id="swap" type="button">Đăng xuất để đổi tài khoản</button>
+  </section>
+
+  <div class="warn" id="err" role="alert" hidden></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script>
+(function(){
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const show=id=>{["wait","login","ask"].forEach(x=>$(x).hidden=x!==id)};
+  const fail=m=>{$("err").textContent=m;$("err").hidden=false;$("wait").hidden=true};
+  if(!window.supabase)return fail("Không tải được bộ đăng nhập. Kiểm tra mạng rồi tải lại trang.");
+  const sb=window.supabase.createClient("https://omzyspsszmitcnejsmxq.supabase.co","sb_publishable_L9ww2j1N61HVF3MfpqnQcw_Vo14XjI0");
+  const id=new URLSearchParams(location.search).get("authorization_id");
+  if(!id)return fail("Thiếu mã yêu cầu kết nối. Hãy bấm kết nối lại từ Claude Code.");
+  const oops=()=>fail("Không kết nối được máy chủ dữ liệu. Kiểm tra mạng rồi tải lại trang.");
+
+  async function load(){
+    $("err").hidden=true;show("wait");
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session){show("login");$("u").focus();return}
+    const {data,error}=await sb.auth.oauth.getAuthorizationDetails(id);
+    if(error||!data)return fail("Yêu cầu kết nối không còn hiệu lực. Hãy bấm kết nối lại từ Claude Code.");
+    // Đã đồng ý trước đó: máy chủ trả thẳng địa chỉ quay về
+    if(!data.authorization_id&&data.redirect_url){location.assign(data.redirect_url);return}
+    let host="";try{const u=new URL(data.redirect_uri);if(u.protocol==="http:")host=u.hostname}catch(e){}
+    const local=host==="localhost"||host==="127.0.0.1"||host==="[::1]";
+    $("app").textContent=(data.client&&data.client.name)||"(không có tên)";
+    $("back").textContent=data.redirect_uri||"(không rõ)";
+    $("who").textContent=(session.user.email||"").replace(/@namgiang-ec\.pages\.dev$/,"");
+    $("far").hidden=local;$("yes").disabled=!local;
+    const r=await sb.rpc("ket_noi_duoc");
+    $("notin").hidden=!(r&&r.data===false);
+    show("ask");
+  }
+
+  async function decide(ok){
+    $("yes").disabled=$("no").disabled=true;$("err").hidden=true;
+    const f=ok?"approveAuthorization":"denyAuthorization";
+    const {data,error}=await sb.auth.oauth[f](id,{skipBrowserRedirect:true});
+    if(error||!data||!data.redirect_url){$("no").disabled=false;$("yes").disabled=!$("far").hidden;return fail("Chưa gửi được lựa chọn. Bấm lại để thử.")}
+    location.assign(data.redirect_url);
+  }
+
+  $("lf").addEventListener("submit",async e=>{
+    e.preventDefault();$("err").hidden=true;
+    const v=$("u").value.trim(),btn=$("lf").querySelector("button");btn.disabled=true;
+    const {error}=await sb.auth.signInWithPassword({email:v.includes("@")?v:v+"@namgiang-ec.pages.dev",password:$("p").value});
+    btn.disabled=false;
+    if(error)return fail(/invalid login/i.test(error.message)?"Sai tên đăng nhập hoặc mật khẩu.":"Không đăng nhập được, kiểm tra mạng rồi thử lại.");
+    $("p").value="";load().catch(oops);
+  });
+  $("yes").addEventListener("click",()=>decide(true).catch(oops));
+  $("no").addEventListener("click",()=>decide(false).catch(oops));
+  $("swap").addEventListener("click",async()=>{await sb.auth.signOut({scope:"local"});load().catch(oops)});
+  load().catch(oops);
+})();
+</script>
+</body>
+</html>
