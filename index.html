@@ -2307,13 +2307,20 @@ html body .t.llb.dtb td:first-child,html body .t.llb.dtb th:first-child{padding-
 @media(max-width:600px){html body .dthesoi[data-dtm="han"]{width:auto;min-width:112px;padding-left:6px;padding-right:6px;box-sizing:border-box}}/* Số đỏ trên thẻ menu không đè chữ (24/12/2026) */
 @media (min-width:1181px) and (max-width:1460px){.ngmtb{left:10px;top:-6px}}
 @media (min-width:1461px) and (max-width:1580px){.ngmtb{left:16px;top:-6px}}
+@media (min-width:1661px){.ngmtb{left:25px;top:-4px}}
 /* Bảng thu nhỏ có đáy 80%: ghim STT + Công tác khi kéo ngang */
 @media (min-width:761px){.gtlt{--c1:64px}.qt2.sst{--c1:48px}
 .sst tbody td:nth-child(1):not([colspan]),.sst tbody td:nth-child(2):not([colspan]),.sst tbody td[colspan="1"]:nth-child(2){position:sticky;left:0;z-index:1}
 :where(.sst tbody td:nth-child(-n+2)){background:#fff}
 .sst tbody td:nth-child(2):not([colspan]),.sst tbody td[colspan="1"]:nth-child(2){left:var(--c1)!important}
-.sst td.sgl{position:sticky!important;left:0!important;z-index:2}
+.sst td.sgl{position:sticky!important;left:0!important;bottom:auto!important;z-index:2;white-space:normal!important}
+.sst tbody tr:hover td{background:#F6F8FD}
+.sst tbody td:nth-child(2):not([colspan]),.sst tbody td:nth-child(2):not([colspan]) .spec{white-space:normal!important}
 .sst thead tr:first-child th:nth-child(1),.sst thead tr:first-child th:nth-child(2){position:sticky!important;left:0!important;z-index:5!important}.sst thead tr:first-child th:nth-child(2){left:var(--c1)!important}}
+/* Chữ phụ trong bảng thu nhỏ: 14,5px x 80% = 11,6px */
+@media (min-width:761px){.sst td .spec,.sst td .gtlnd,.sst td .gvn,.sst td .st{font-size:14.5px!important}}
+/* Khổ hẹp có cột chi tiết bên phải: cột STT trượt dưới Công tác, chừa chỗ cho Đơn vị giao thầu */
+@media (min-width:1181px) and (max-width:1240px){.gtlt{--c1:0px}}
 </style>
 
 <script>/* Tăng tốc (09/11/2026): định dạng số dùng lại bộ Intl.NumberFormat thay vì tạo mới mỗi lần gọi toLocaleString */
@@ -8193,7 +8200,7 @@ function gtLvRows(p){const L=GT.L||[],W=GT.q?BOQ.nz(GT.q).split(/\s+/).filter(Bo
   return out.sort((a,b)=>a.mi-b.mi||a.ok-b.ok)}
 const gtTr=v=>v>=1e9?fm(v/1e9,2)+" tỷ":v>=1e6?fm(v/1e6,0)+" triệu":n0(v)+" đ";
 /* Bảng Lựa chọn cách giao thầu: bảng thật kiểu Excel như mọi bảng của app (anh Chung 18/11/2026, thay lưới div): mỗi công tác một dòng, đơn vị giao thầu là một cột (không xuống dòng phụ);
-   luôn có nhóm Đơn giá và Thành tiền (anh chốt 18/11/2026); vẫn thiếu chỗ thì cả bảng thu nhỏ tối đa tới 80% (chữ không dưới 12px), còn thiếu thì kéo ngang, ghim cột STT và Công tác (ssgFit) */
+   luôn có nhóm Đơn giá và Thành tiền (anh chốt 18/11/2026); vẫn thiếu chỗ thì cả bảng thu nhỏ tối đa tới 80% (chữ chính 12px, chữ phụ 11,6px), còn thiếu thì kéo ngang, ghim cột STT và Công tác (ssgFit) */
 /* Dòng con các loại đã tách (vật tư / nhân công) ngay dưới công tác trong bảng Lựa chọn cách giao thầu */
 function gtVsRows(p,x,DG){const VM=new Map();x.R.filter(r=>r.pt&&r.pt.vs).forEach(r=>{const k=r.o.g.key+"|"+r.pt.k;const m=VM.get(k);if(!m){VM.set(k,{...r,c:{...r.c}});return}m.q+=r.q;m.v+=r.v;["vt","mm","nc"].forEach(f=>m.c[f]=(m.c[f]||0)+(r.c[f]||0))});/* công tác gộp nhiều dòng BOQ: cộng các dòng của cùng một loại */const V=[...VM.values()];if(!V.length)return"";
   return V.sort((a,b)=>(a.t==="v"?0:1)-(b.t==="v"?0:1)||String(a.pt.k).localeCompare(String(b.pt.k),"vi",{numeric:true})).map((r,k)=>{const vv=r.c.vt,nn=r.c.nc+(r.c.mm||0),dd=v=>r.q&&v?n0(v/r.q):"-",u=gtUnCur(p,r.o.g);
