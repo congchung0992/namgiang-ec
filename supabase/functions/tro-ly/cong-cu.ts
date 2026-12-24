@@ -46,14 +46,33 @@ export async function don_gia_goc(db: Db, a: { tu_khoa?: string; ma?: string; tr
   return catTrang(L, a.trang);
 }
 
+// Dòng chưa có giá, đúng như cột "Dòng chưa có giá" trên web (dtDong/dtCong trong index.html)
+export function chuaCoGia(d: any, l: any, goc: Map<string, any>) {
+  const e = d.gia?.[l.code] ?? {};
+  if (e.tv != null || e.tn != null) return false;
+  const pt = e.c ? d.dg?.pt?.[e.c] : null;
+  if (!pt) return e.g == null;
+  const co: any = {}, miss: any = {};
+  for (const x of pt.l) {
+    const r = d.dg.tn?.[x.ma] ?? {}, k = r.loai || "VL";
+    if (r.g == null || x.dm == null) miss[k] = 1; else co[k] = 1;
+  }
+  const r = goc.get(e.c) ?? {}, rn = r.nc != null || r.may != null, mv = miss.VL, mn = miss.NC || miss["MÁY"];
+  if ((mv && r.vl == null) || (mn && !rn)) return true;
+  const vt = mv || co.VL, nc = mn || co.NC || co["MÁY"];
+  return !vt && !nc;
+}
+
 export async function goi_thau(db: Db, a: { ma?: string }) {
   const R = (await tatCa(() => db.from("dau_thau").select("id,data").order("id"))).filter((r: any) => r.id !== "__dg");
+  const goc = new Map<string, any>((await tatCa(() => db.from("don_gia_goc").select("cv,data").order("cv"))).map((r: any) => [r.cv, r.data ?? {}]));
   const L = R.filter((r: any) => !a.ma || r.id === a.ma || khop(a.ma, r.data?.code, r.data?.name)).map((r: any) => {
     const d = r.data ?? {}, hms = d.hms ?? [], lines = hms.flatMap((h: any) => h.lines ?? []);
+    const thieu = hms.flatMap((h: any) => (h.lines ?? []).filter((l: any) => chuaCoGia(d, l, goc)).map((l: any) => ({ hang_muc: h.code, ma: l.code, ten: l.name })));
     return {
-      ma: d.code, ten: d.name, chu_dau_tu: d.cdt, trang_thai: ({ lap: "đang lập", nop: "đã nộp", trung: "trúng", truot: "trượt" } as any)[d.st] ?? d.st,
-      phan_tram_lai: d.heso, so_hang_muc: hms.length, so_dong: lines.length, so_dong_co_gia: lines.filter((l: any) => d.gia?.[l.code]).length,
-      ...(a.ma ? { hang_muc: hms.map((h: any) => ({ ma: h.code, ten: h.name, so_dong: (h.lines ?? []).length })) } : {}),
+      ma: d.code, han_nop: d.han || null, ten: d.name, chu_dau_tu: d.cdt, trang_thai: ({ lap: "đang lập", nop: "đã nộp", trung: "trúng", truot: "trượt" } as any)[d.st] ?? d.st,
+      phan_tram_lai: d.heso, so_hang_muc: hms.length, so_dong: lines.length, so_dong_co_gia: lines.length - thieu.length, so_dong_chua_co_gia: thieu.length,
+      ...(a.ma ? { hang_muc: hms.map((h: any) => ({ ma: h.code, ten: h.name, so_dong: (h.lines ?? []).length })), dong_chua_co_gia: thieu.slice(0, TRANG) } : {}),
     };
   });
   return { goi: L, ghi_chu: "Giá chào và lãi dự kiến do web tính, cổng nối không tính lại: xem ở màn Đấu thầu." };

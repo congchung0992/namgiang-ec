@@ -5,6 +5,9 @@
 --   Lớp 2: chính sách RESTRICTIVE: bảng ngoài danh sách, kho tệp và Realtime đều đóng.
 --   Lớp 3: trigger báo lỗi khi ghi, chặn cả hàm SECURITY DEFINER (mr_act, mr_save…) vốn bỏ qua chính sách.
 -- Thứ tự: chạy file này và thử bằng claim giả TRƯỚC, rồi mới bật OAuth server.
+-- Thêm bảng mới sau này: CHẠY LẠI file này (chạy lại được). Kiểm bảng còn sót (phải ra 0 dòng):
+--   select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r','p')
+--     and not exists (select 1 from pg_policy p where p.polrelid = c.oid and p.polname = 'ketnoi_doc');
 -- Hoàn tác: supabase/hoan-tac/20261224_tro_ly_cong_noi_chi_doc.sql
 
 begin;

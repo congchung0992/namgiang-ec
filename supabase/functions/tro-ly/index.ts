@@ -12,7 +12,7 @@ const CONG_CU: [keyof typeof C, string, Record<string, z.ZodType>][] = [
   ["danh_sach_du_an", "Danh sách dự án đang có: mã, tên, chủ đầu tư, giá trị hợp đồng.", {}],
   ["tra_boq", "BOQ hợp đồng của một dự án. Không nêu hạng mục hay từ khoá thì trả tổng theo hạng mục.", { du_an: z.string().describe("Mã hoặc tên dự án"), hang_muc: z.string().optional(), tu_khoa: z.string().optional(), trang }],
   ["don_gia_goc", "Đơn giá gốc (giá vốn) toàn công ty theo mã hoặc từ khoá. gia = null là chưa có giá.", { tu_khoa: z.string().optional(), ma: z.string().optional(), trang }],
-  ["goi_thau", "Các gói đang đấu thầu: trạng thái, phần trăm lãi, số dòng đã có giá.", { ma: z.string().optional().describe("Mã hoặc tên gói, để xem hạng mục") }],
+  ["goi_thau", "Các gói đang đấu thầu: trạng thái, hạn nộp, phần trăm lãi, số dòng đã và chưa có giá. Nêu ma thì kèm danh sách dòng chưa có giá.", { ma: z.string().optional().describe("Mã hoặc tên gói, để xem hạng mục") }],
   ["phieu_vat_tu", "Phiếu vật tư / thanh toán và bước đang chờ. Trạng thái: draft, pending, returned, approved, cancelled.", { du_an: z.string().optional(), trang_thai: z.enum(["draft", "pending", "returned", "approved", "cancelled"]).optional(), trang }],
   ["tien_do", "Tiến độ kế hoạch của một dự án tính đến một ngày: đang làm gì, sắp bắt đầu gì.", { du_an: z.string(), ngay: z.string().optional().describe("dd/mm/yyyy, mặc định hôm nay") }],
   ["ho_so", "Tìm tệp hồ sơ theo dự án, tên hoặc tóm tắt. Chỉ tệp có da_doc_chu mới đọc được nội dung.", { du_an: z.string().optional(), tu_khoa: z.string().optional(), trang }],

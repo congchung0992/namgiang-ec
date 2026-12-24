@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "tro-ly-nam-giang": {
+      "type": "http",
+      "url": "https://omzyspsszmitcnejsmxq.supabase.co/functions/v1/tro-ly",
+      "oauth": { "clientId": "DIEN_SAU_KHI_BAT_OAUTH", "callbackPort": 8123 }
+    }
+  }
+}
