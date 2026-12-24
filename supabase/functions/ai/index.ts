@@ -9,6 +9,10 @@ import { PDFDocument } from "npm:pdf-lib@1.17.1";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type, apikey, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json; charset=utf-8" } });
+// Token của cổng nối trợ lý (Supabase OAuth) có claim client_id: chỉ được đọc qua cổng nối, không gọi hàm này.
+const laKetNoi = (t: string) => {
+  try { return "client_id" in JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch { return false; }
+};
 
 /* Mẫu mặc định Claude Opus 5.5; Ban giám đốc đổi được ở màn Quản trị (lưu app_secrets "claude_model") */
 const MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"];
@@ -308,6 +312,7 @@ Deno.serve(async (req) => {
     await job; return json({ ok: true });
   }
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (laKetNoi(token)) return json({ error: "ket_noi_chi_doc" }, 403);
   if (!token) return json({ error: "auth" }, 401);
   const { data: who, error: whoErr } = await admin.auth.getUser(token);
   // Đọc theo quyền của người gọi (RLS): hồ sơ, bản chữ tài liệu

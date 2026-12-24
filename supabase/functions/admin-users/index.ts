@@ -11,6 +11,10 @@ const CORS = {
   "access-control-allow-methods": "POST, OPTIONS"
 };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json; charset=utf-8" } });
+// Token của cổng nối trợ lý (Supabase OAuth) có claim client_id: chỉ được đọc qua cổng nối, không gọi hàm này.
+const laKetNoi = (t: string) => {
+  try { return "client_id" in JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch { return false; }
+};
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
@@ -19,6 +23,7 @@ Deno.serve(async (req) => {
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (laKetNoi(token)) return json({ error: "ket_noi_chi_doc" }, 403);
   if (!token) return json({ error: "auth" }, 401);
   const { data: who, error: whoErr } = await admin.auth.getUser(token);
   if (whoErr || !who?.user) return json({ error: "auth" }, 401);

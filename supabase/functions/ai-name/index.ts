@@ -6,6 +6,10 @@ import Anthropic from "npm:@anthropic-ai/sdk@1.5.0";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type, apikey, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json; charset=utf-8" } });
+// Token của cổng nối trợ lý (Supabase OAuth) có claim client_id: chỉ được đọc qua cổng nối, không gọi hàm này.
+const laKetNoi = (t: string) => {
+  try { return "client_id" in JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch { return false; }
+};
 const MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"];
 /* Mẫu theo tác vụ (anh Chung chọn ở Quản trị → Đo lường AI): app_secrets "claude_models" {tác vụ: mẫu}, chưa chọn thì dùng "claude_model" */
 const pickModel = (act: string, cms: string, def: string) => { let cm: any = {}; try { cm = JSON.parse(cms || "{}"); } catch { /* bỏ qua */ } return MODELS.includes(cm[act]) ? cm[act] : MODELS.includes(def) ? def : MODELS[0]; };
@@ -27,6 +31,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "bad_request" }, 405);
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (laKetNoi(token)) return json({ error: "ket_noi_chi_doc" }, 403);
   if (!token) return json({ error: "auth" }, 401);
   const { data: who, error: whoErr } = await admin.auth.getUser(token);
   if (whoErr || !who?.user) return json({ error: "auth" }, 401);

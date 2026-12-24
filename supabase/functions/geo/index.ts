@@ -5,6 +5,10 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type, apikey, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json; charset=utf-8" } });
+// Token của cổng nối trợ lý (Supabase OAuth) có claim client_id: chỉ được đọc qua cổng nối, không gọi hàm này.
+const laKetNoi = (t: string) => {
+  try { return "client_id" in JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch { return false; }
+};
 // Chỉ đúng các tên miền Google Maps (không dùng mẫu lỏng kiểu google.<gì cũng được> vì khớp cả google.attacker.com)
 const OK_SET = new Set(["maps.app.goo.gl", "goo.gl", "g.co", "maps.google.com", "www.google.com", "google.com", "maps.google.com.vn", "www.google.com.vn", "google.com.vn"]);
 const OK_HOST = { test: (h: string) => OK_SET.has(String(h).toLowerCase()) };
@@ -22,6 +26,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ error: "bad_request" }, 405);
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (laKetNoi(token)) return json({ error: "ket_noi_chi_doc" }, 403);
   if (!token) return json({ error: "auth" }, 401);
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: u } = await admin.auth.getUser(token);
