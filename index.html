@@ -2415,6 +2415,7 @@ html body .t.llb.dtb td:first-child,html body .t.llb.dtb th:first-child{padding-
 @media (min-width:761px){.sst td .spec,.sst td .gtlnd,.sst td .gvn,.sst td .st{font-size:14.5px!important}}
 /* Khổ hẹp có cột chi tiết bên phải: cột STT trượt dưới Công tác, chừa chỗ cho Đơn vị giao thầu */
 @media (min-width:1181px) and (max-width:1240px){.gtlt{--c1:0px}}
+.ttgh{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#EEF1F8}.ttgh button{border:0;border-radius:999px;background:none;color:#0A2486;font:700 13px/1.2 var(--f);padding:8px 12px;white-space:nowrap;cursor:pointer}.ttgh button.on{background:#0A2486;color:#fff}.ttgh button:focus-visible{outline:2px solid #2F3BE8;outline-offset:2px}
 /* Khổ máy tính hẹp: cột tiền lấy đủ chỗ theo số thực, cột chữ xuống dòng ở khoảng trắng; số quá lớn thì khung bảng cuộn ngang */
 @media (min-width:1241px) and (max-width:1750px){
   html body table.t:is(.bt,.thtb,.gtlt){min-width:0!important}
@@ -7580,7 +7581,12 @@ function hdItems(q){const vat=q.vat_included?1+((q.vat_rate!=null?q.vat_rate:10)
   return(q.items||[]).map(it=>{const pt=it.p!=null?it.p:(it.pv!=null||it.pn!=null?(it.pv||0)+(it.pn||0):null),pr=pt!=null?pt/vat:(it.amt!=null&&it.q?it.amt/it.q/vat:0);
     return{s:"hd",hd:1,n:hdTen(it),u:it.unit||"",qhd:+it.q||0,q:"",p:Math.round(pr*100)/100,g:""}}).filter(x=>x.n)}
 /* Chọn hợp đồng: điền đơn vị, loại, số + ngày hợp đồng, gói thầu, VAT và các dòng theo hợp đồng (giữ khối lượng thực tế đã ghi nếu trùng diễn giải) */
-function ttPickHd(p,X,h){const d=X.data;if(!h||d.hdf!==h.file)d.pnh=[];if(!h){d.hdf="";return""}const q=hdQuote(p,h);d.hdf=h.file;d.vendor=hdVendor(p,h)||d.vendor;d.pkg=hdCv(p,h)||(h.pk||[]).map(g=>g.name).join(", ");if(!X.title)X.title=d.pkg;const no0=hdNo(p,h);if(no0)d.cno=no0;
+/* Hợp đồng của gói chia nhiều đơn vị: người lập chọn giá trị hợp đồng ghi cho phần này hay cả gói, vì nhìn số thì không phân biệt chắc được.
+   data.hdtl = {l:"phan",s:{"<gói>#<phần>": tổng tỷ lệ lúc chọn của các phần cùng gói trong hợp đồng đó}} hoặc {l:"goi"}. Lưu tỷ lệ lúc chọn để sau này đổi tỷ lệ chia vẫn tính đúng */
+function ttGhi(p,d){const h=(p.hdl||[]).find(x=>x.file===d.hdf),SP=(p.pk||{}).sp||{};return(h&&h.pk||[]).flatMap(k=>{const K=String(k.key),j=K.lastIndexOf("#"),b=SP[K]?K:j>0?K.slice(0,j):K,id=SP[K]?"1":K.slice(j+1),P=(SP[b]||{}).parts||[],i=P.findIndex(x=>x.id===id),x=P[i];if(!x)return[];const c=(+x.share||0)/(x.stop?+x.stop.pct||1:1);return c>0&&c<1?[{k:b+"#"+id,b,c,i}]:[]})}
+function ttGhiRow(p,d,ed){const G=ttGhi(p,d);if(!G.length)return"";const l=(d.hdtl||{}).l||"",nut=(v,t)=>`<button type="button" class="${l===v?"on":""}" data-ttgh="${v}" aria-pressed="${l===v}">${t}</button>`;
+  return`<tr><td></td><td>Giá trị hợp đồng ghi cho<small class="spec">Gói chia nhiều đơn vị, ${G.map(g=>`phần ${g.i+1} giao ${fm(g.c*100,1).replace(/,0$/,"")}%`).join(", ")}${l?"":" · chưa chọn thì web tự đoán theo giá trị"}</small></td><td class="r">${ed?`<span class="ttgh" role="group" aria-label="Giá trị hợp đồng ghi cho">${nut("phan","Phần này")}${nut("goi","Cả gói")}</span>`:`<b>${l==="goi"?"Cả gói":l==="phan"?"Phần này":"Chưa chọn"}</b>`}</td></tr>`}
+function ttPickHd(p,X,h){const d=X.data;if(!h||d.hdf!==h.file){d.pnh=[];delete d.hdtl;const cu=h&&(PY.list||[]).filter(x=>x.kind==="tt"&&(x.data||{}).hdf===h.file&&x.data.hdtl).sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")))[0];if(cu)d.hdtl=JSON.parse(JSON.stringify(cu.data.hdtl))}if(!h){d.hdf="";return""}const q=hdQuote(p,h);d.hdf=h.file;d.vendor=hdVendor(p,h)||d.vendor;d.pkg=hdCv(p,h)||(h.pk||[]).map(g=>g.name).join(", ");if(!X.title)X.title=d.pkg;const no0=hdNo(p,h);if(no0)d.cno=no0;
   d.bank=h.bank||ttBankPrev(d.vendor)||"";if(!h.bank)hdBank(p,h).then(b=>{if(b&&X.data.hdf===h.file&&(!X.data.bank||X.data.bank===d.bank)){X.data.bank=b;if(/-tt/.test(location.hash))keep(route)}}).catch(()=>{});
   if(!q)return"Hợp đồng này chưa có bảng khối lượng, đơn giá trên web (chưa nhập báo giá theo hợp đồng) · anh ghi tay các dòng theo hợp đồng";
   d.ntype={thau_phu:"NTP",ncc:"NCC",nhan_cong:"ĐTC"}[q.kind]||d.ntype;const no=hdNo(p,h);if(no&&!d.cno)d.cno=no;if(q.date&&!d.cdate)d.cdate=q.date;if(q.vat_rate!=null)d.vat=+q.vat_rate;d.qid=q.id;
@@ -7619,7 +7625,7 @@ function ttBody(p,r,ed){const d=r.data||{},c=ttCalc(r),inp=(k,ph="",w="",type="t
   const pv=ttPrev(p,d,r.id);
   return head+ttPnh(p,r,ed)+`<div class="tw" style="margin-top:12px"><table class="t ttt"><thead><tr><th>Diễn giải</th><th>Đvt</th><th>Khối lượng HĐ</th><th>Khối lượng thực tế (lũy kế)</th><th>Đơn giá</th><th>Thành tiền HĐ</th><th>Giá trị thực hiện</th><th>Ghi chú</th>${ed?"<th></th>":""}</tr></thead><tbody>${rows}</tbody>
     <tfoot><tr><td colspan="5">Tổng cộng (chưa VAT) · thực hiện ${fm(c.pct,1)}% giá trị hợp đồng</td><td class="r">${n0(c.hdv)}</td><td class="r">${n0(c.th)}</td><td colspan="${ed?2:1}"></td></tr></tfoot></table></div>
-  <div class="ttg"><div><h4>A. Giá trị hợp đồng</h4><table class="t"><tbody>${sm(1,"Giá trị hợp đồng ban đầu (để trống = tự cộng các dòng theo hợp đồng + VAT)",c.hd0,0,ed?"hd0":"")}${sm(2,"Điều chỉnh hợp đồng (bao gồm VAT)",c.hdadj,0,"hdadj")}${sm(3,"Giá trị hợp đồng điều chỉnh (bao gồm VAT)",c.hd1,1)}</tbody></table>
+  <div class="ttg"><div><h4>A. Giá trị hợp đồng</h4><table class="t"><tbody>${sm(1,"Giá trị hợp đồng ban đầu (để trống = tự cộng các dòng theo hợp đồng + VAT)",c.hd0,0,ed?"hd0":"")}${ttGhiRow(p,d,ed)}${sm(2,"Điều chỉnh hợp đồng (bao gồm VAT)",c.hdadj,0,"hdadj")}${sm(3,"Giá trị hợp đồng điều chỉnh (bao gồm VAT)",c.hd1,1)}</tbody></table>
       <div class="terms" style="margin-top:10px">${ed?`<label class="rt">VAT <input class="ci" data-ttd="vat" inputmode="decimal" value="${fm(d.vat||0,0)}"> %</label><label class="rt">Giữ lại <input class="ci" data-ttd="ret" inputmode="decimal" value="${fm(c.ret,0)}"> % (thanh toán ${fm(100-c.ret,0)}% khối lượng nghiệm thu)</label>`:`<span class="sub">VAT ${fm(d.vat||0,0)}% · giữ lại ${fm(c.ret,0)}% (thanh toán ${fm(100-c.ret,0)}% khối lượng nghiệm thu)</span>`}</div></div>
     <div><h4>B. Giá trị thanh toán kỳ này</h4><table class="t"><tbody>${sm(1,"Tổng giá trị thi công (theo hợp đồng, gồm VAT)",c.tgt)}${sm(2,"Giá trị thực hiện đến kỳ này (gồm VAT)",c.thv)}${sm(3,`Giá trị được thanh toán đến kỳ này (${fm(100-c.ret,0)}%)`,c.tt3)}${sm(4,"Tạm ứng (nếu có)",c.adv,0,"adv")}${sm(5,"Hoàn trả tạm ứng (nếu có)",c.back,0,"back")}${sm(6,"Tổng giá trị được thanh toán đến kỳ này (6) = (3) + (4) − (5)",c.t6,1)}${sm(7,`Tổng đã thanh toán các kỳ trước (gồm tạm ứng)${pv.n?` · web cộng được ${n0(pv.paid)} đ từ ${pv.n} đợt đã duyệt`:""}`,c.paid,0,"paid")}${sm(8,"GIÁ TRỊ ĐỀ NGHỊ THANH TOÁN KỲ NÀY (8) = (6) − (7)",c.t8,1)}</tbody></table></div></div>`}
 function ttForm(p){const r=TE;
@@ -7730,8 +7736,9 @@ view.addEventListener("change",async e=>{const t=e.target,p=P();if(!p||!/-tt/.te
   if(TE&&t.dataset.tthd){const h=(p.hdl||[]).find(x=>x.id===t.value);PY.msg=ttPickHd(p,TE,h);if(TE.isNew){const pv=ttPrev(p,TE.data,TE.id);if(pv.n&&!+TE.data.paid)TE.data.paid=Math.round(pv.paid)}R();return}
   if(t.id==="ttxf"&&t.files[0]&&TE){const f=t.files[0];t.value="";try{const {d,items}=await ttReadX(f);if(!items.length&&!d.vendor){PY.msg="Không thấy hồ sơ thanh toán trong file (cần sheet có cột Diễn giải, Đvt, Khối lượng, Đơn giá)";R();return}
       Object.entries(d).forEach(([k,v])=>{if(v!==""&&v!=null)TE.data[k]=v});if(items.length)TE.items=[...TE.items.filter(x=>x.n),...items];const pv=ttPrev(p,TE.data,TE.id);if(pv.n&&!+TE.data.paid)TE.data.paid=Math.round(pv.paid);PY.msg="";R()}catch(er){PY.msg="Chưa đọc được file: "+(er.message||er);R()}}});
-view.addEventListener("click",async e=>{const p=P();if(!p)return;const b=e.target.closest("[data-ttnew],[data-ttadd],[data-ttrm],[data-ttcancel],[data-ttsave],[data-ttnext]");if(!b)return;const d=b.dataset,X=tgt();
+view.addEventListener("click",async e=>{const p=P();if(!p)return;const b=e.target.closest("[data-ttnew],[data-ttgh],[data-ttadd],[data-ttrm],[data-ttcancel],[data-ttsave],[data-ttnext]");if(!b)return;const d=b.dataset,X=tgt();
   if(d.ttnew){if(!(p.hdl||[]).length){PY.msg="Chưa có hợp đồng NCC – TP ở 05.2";R();return}TE=ttNew(p);PY.msg="";R();return}
+  if(d.ttgh&&X){X.data.hdtl=d.ttgh==="goi"?{l:"goi"}:{l:"phan",s:Object.fromEntries(ttGhi(p,X.data).map((g,i,A)=>[g.k,A.reduce((a,x)=>a+(x.b===g.b?x.c:0),0)]))};R();return}
   if(d.ttadd&&X){X.items.push({s:d.ttadd,n:"",u:"",qhd:"",q:"",p:"",g:""});R();return}
   if(d.ttrm!=null&&X){X.items.splice(+d.ttrm,1);R();return}
   if(d.ttcancel){TE=null;PY.msg="";R();return}
@@ -8455,6 +8462,7 @@ function spKl(g,x){const sp=g.sp,l=sp&&(g.lines||[]).find(l=>l.c===x.c&&(l.t||g.
 /* Giá trị hợp đồng (chưa VAT) của phần gói đang giao = giá trị ghi được × phần đang giao ÷ phần gói mà số đó nói tới:
    - báo giá: tính theo dòng của phần đang giao, đã là phần, dùng thẳng · phiếu so sánh giá: thay khối lượng lúc lập phiếu bằng khối lượng phần đang giao
    - đợt thanh toán: của phần 1 mà ghi trước lần chia đầu thì là cả gói (trừ khi khớp đúng giá của phần: gói từng chia rồi gộp mà không còn lịch sử); dòng khoá trích từ file hợp đồng thì tính theo ngày lưu hợp đồng. Còn lại, phần nào cũng có thể ghi cả gói (báo giá, file hợp đồng ghi đủ khối lượng cả gói) hoặc đúng phần theo tỷ lệ lúc ghi: so giá trị ban đầu với giá đã ký (cùng chưa VAT), gần bên nào lấy bên đó
+   - người lập đã chọn "Phần này / Cả gói" trên đợt thanh toán (data.hdtl, xem ttGhi) thì theo lựa chọn đó, không đoán; đợt mới nhất chưa chọn thì lấy lựa chọn của đợt gần nhất cùng hợp đồng
    - hợp đồng đã dừng: giá trị chốt lúc dừng × % đã làm */
 function spHd(p,o,M){const sp=o.g.sp;if(!sp)return M.hd;const s=sp.share,sl=sp.stop,cu=sl?s/(sl.pct||1):s;
   if(sl&&sl.v0){const x=sl.v0n==null&&M.T.find(x=>{const h=ttCalc(x).hd1;return h>0&&(Math.abs(h-sl.v0)<1||Math.abs(h*cu-sl.v0)<1)});return(sl.v0n!=null?sl.v0n:x?sl.v0/(1+(+(x.data||{}).vat||0)/100):sl.v0)*sl.pct}
@@ -8462,6 +8470,7 @@ function spHd(p,o,M){const sp=o.g.sp;if(!sp)return M.hd;const s=sp.share,sl=sp.s
   if(!M.tt)return b>0?M.hd-cong(x=>+x.q||0)+b:M.hd;
   const t=M.T[0],h=M.h,q=h&&hdQuote(p,h),ls=((((p.pk||{}).sp||{})[sp.base]||{}).ls)||[],L=(t.items||[]).filter(x=>x.s==="hd"),d0=(t.data||{}).hd0,
     khoa=h&&h.at&&(d0===""||d0==null)&&L.length&&L.every(x=>x.hd)&&q&&q.file&&hdFn(q.file)===hdFn(h.file),luc=x=>Date.parse(x||"")||0,moc=luc(khoa?h.at:t.created_at),tr=ls.filter(x=>x.at<=moc).pop();
+  const gh=(M.T.find(x=>(x.data||{}).hdf===(t.data||{}).hdf&&x.data.hdtl)||{data:{}}).data.hdtl,tl=gh&&(gh.l==="goi"?1:(gh.s||{})[sp.base+"#"+sp.id]);if(tl>0)return M.hd*s/tl;
   const c=!sl&&tr&&tr.s[sp.id]>0?tr.s[sp.id]:cu,f=q&&(o.O||[]).find(x=>x.q.id===q.id),g=s>0?(b||(f?f.tn:0))/s:0;
   if(!sp.i&&ls.length&&moc&&!tr&&!(g>0&&Math.abs(M.n0-g*cu)<1000))return M.hd*s;
   return M.hd*s/(g>0&&Math.abs(M.n0-g)<Math.abs(M.n0-g*c)?1:c)}
