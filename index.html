@@ -9692,8 +9692,12 @@ function rvRefresh(g){
     const khoa=new Set(),moi=new Set(theo),cung=(a,b)=>!rvTay(a)&&(a?.g??null)===(b.g??null)&&(a?.loai||"VL")===(b.loai||"VL");
     const cua=(c,ma)=>pt[c]?.l.find(y=>y.ma===ma||y.ma.startsWith(ma+"-rate"));
     const giu=(c,ma)=>{const co=cua(c,ma)?.ma,k=co||ma;return rvTay(tn[k])||co&&lib.tn[ma]?.g==null&&tn[k]?.g!=null?k:null};
-    /* Công tác chọn từ thư viện (nhóm TV): giá tài nguyên theo thư viện như cũ; dấu nhập tay chép sang từ trước không tính là giá riêng của gói */
-    for(const c of new Set((g.hms.find(h=>h.code==="TV")?.lines||[]).map(l=>g.gia[l.code]?.c)))if(theo.includes(c))lib.pt[c].l.forEach(x=>{const k=cua(c,x.ma)?.ma||x.ma;if(rvTay(tn[k])&&lib.tn[x.ma]?.g!=null)tn[k]=rvTnLib(tn[k])});
+    /* Công tác do người thêm: giá tài nguyên theo thư viện; dấu nhập tay chép sang từ trước không tính là giá riêng của gói.
+       Tài nguyên mà dòng khác (không phải người thêm) cũng dùng thì giá nhập tay giữ nguyên. */
+    const them=new Set(),khac=new Set(),rieng=new Set();
+    g.hms.forEach(h=>h.lines.forEach(l=>{const c=g.gia[l.code]?.c;if(c)(rvAdded(h,l)?them:khac).add(c)}));
+    for(const c of khac){pt[c]?.l.forEach(y=>rieng.add(y.ma));lib.pt[c]?.l.forEach(x=>rieng.add(cua(c,x.ma)?.ma||x.ma))}
+    for(const c of them)if(theo.includes(c))lib.pt[c].l.forEach(x=>{const k=cua(c,x.ma)?.ma||x.ma;if(!rieng.has(k)&&rvTay(tn[k])&&lib.tn[x.ma]?.g!=null)tn[k]=rvTnLib(tn[k])});
     for(const k in tn)if(rvTay(tn[k]))khoa.add(k);
     for(const c in pt)if(!moi.has(c))pt[c].l.forEach(x=>khoa.add(x.ma));
     for(const c of theo)lib.pt[c].l.forEach(x=>{const k=giu(c,x.ma);if(k)khoa.add(k)});
