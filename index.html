@@ -2415,6 +2415,37 @@ html body .t.llb.dtb td:first-child,html body .t.llb.dtb th:first-child{padding-
 @media (min-width:761px){.sst td .spec,.sst td .gtlnd,.sst td .gvn,.sst td .st{font-size:14.5px!important}}
 /* Khổ hẹp có cột chi tiết bên phải: cột STT trượt dưới Công tác, chừa chỗ cho Đơn vị giao thầu */
 @media (min-width:1181px) and (max-width:1240px){.gtlt{--c1:0px}}
+/* Khổ máy tính hẹp: cột tiền lấy đủ chỗ theo số thực, cột chữ xuống dòng ở khoảng trắng; số quá lớn thì khung bảng cuộn ngang */
+@media (min-width:1241px) and (max-width:1750px){
+  html body table.t:is(.bt,.thtb,.gtlt){min-width:0!important}
+  html body table.t:is(.bt,.thtb,.gtlt) :is(th,td){padding-inline:4px}
+  table.bt tr[data-line] td:nth-child(2){min-width:130px!important}
+  table.bt td:nth-child(2),table.thtb td:first-child,table.gtlt td:nth-child(2){white-space:normal;overflow-wrap:break-word}
+  table.bt tr[data-line] td:first-child{padding-left:8px!important}
+  table.bt .ci{width:96px;padding-inline:3px}
+  @supports (field-sizing:content){table.bt .ci{field-sizing:content;width:auto;min-width:88px}}
+  table.bt td.r .spec{white-space:nowrap}
+  html body table.t.bt td[data-c="s"] .st{white-space:nowrap!important;padding-inline:7px}
+  /* STT và Công tác ghim khi cuộn: cột STT rộng đúng bằng --c1 là chỗ ghim của cột Công tác */
+  html body table.t.gtlt{table-layout:auto!important;zoom:1!important;--c1:36px}
+  table.gtlt col{width:auto!important}
+  html body table.t.gtlt :is(th,td){padding-inline:3px;font-size:12px}
+  html body table.t.gtlt :is(thead tr:first-child th,tbody td):first-child{box-sizing:border-box;width:var(--c1);min-width:var(--c1);max-width:var(--c1);padding-inline:2px}
+  html body table.t.gtlt td :is(.spec,.gtlnd,.gtlg,.gvn){font-size:12px!important}
+  table.gtlt td:nth-child(2){width:26%;min-width:88px}
+  table.gtlt td:last-child{width:17%;min-width:48px}
+  table.gtlt .gtlnd,table.gtlt .gtlg{padding-inline:4px;overflow-wrap:break-word}
+}
+@media (min-width:1241px) and (max-width:1500px){
+  html body table.t.bt :is(th,td,td b,td .spec,.ci,.st){font-size:13px!important}
+  table.bt .ci{min-width:76px}
+}
+/* Lựa chọn cách giao thầu: hai cột bên nhường chỗ cho bảng ở giữa */
+@media (min-width:1241px) and (max-width:1439px){
+  .gtlv .gtside{width:206px}.gtlv .gtsh{white-space:nowrap;padding-inline:2px;gap:2px}.gtlv .gtsh i{margin:0 3px 0 4px}
+  .gtlv .gtrp.gtrp2.gtrp2,.gtlv .gtrp.cart.cart{width:420px!important}.gtlay.gtlv{gap:10px}
+  .tw.gtlw.gtlw{max-height:max(300px,calc(100vh - 345px))!important}
+}
 </style>
 
 <script>/* Tăng tốc (09/11/2026): định dạng số dùng lại bộ Intl.NumberFormat thay vì tạo mới mỗi lần gọi toLocaleString */
@@ -8499,7 +8530,7 @@ function gtLvMid(p,rows){const dm=GT.pick.dm,nd=rows.filter(x=>!x.ok).length,DG=
   const cap=GT.lvn||150,more=Math.max(0,rows.length-cap);
   const sumOf=m=>{let v=0,n=0;rows.forEach(y=>{if(y.m===m){v+=y.c.c.vt;n+=y.c.c.nc+(y.c.c.mm||0)}});return[v,n]};
   const body=rows.slice(0,cap).map(x=>{const {c,R,ck}=x,G=[...new Map(R.map(r=>[r.o.g.key,r.o])).values()];let h="";
-    if(!dm&&x.m.k!==lm){lm=x.m.k;const [sv,sn]=sumOf(x.m),k=rows.filter(y=>y.m===x.m).length;h=`<tr class="gr gtgr"><td class="tc num">${x.mi+1}</td><td colspan="1"><b>${esc(x.m.k)}</b> <small class="spec" style="display:inline">${k} công tác · BOQ ${n0(sv+sn)} đ</small></td><td></td><td></td>${DG?`<td class="gdg"></td><td class="gdg"></td><td class="gdg"></td>`:""}<td></td></tr>`}
+    if(!dm&&x.m.k!==lm){lm=x.m.k;const [sv,sn]=sumOf(x.m),k=rows.filter(y=>y.m===x.m).length;h=`<tr class="gr gtgr"><td class="tc num">${x.mi+1}</td><td colspan="1"><b>${esc(x.m.k)}</b> <small class="spec" style="display:inline">${k} công tác · BOQ ${n0(sv+sn)}&nbsp;đ</small></td><td></td><td></td>${DG?`<td class="gdg"></td><td class="gdg"></td><td class="gdg"></td>`:""}<td></td></tr>`}
     const vt=c.c.vt,nc=c.c.nc+(c.c.mm||0),d=v=>c.q&&v?n0(v/c.q):"-",t=v=>v?n0(v):"-";
     return h+`<tr class="gtrw${x.ok?"":" nd"}${GT.act===ck?" act":""}${GT.sel.has(ck)?" sel":""}" data-gtact="${esc(ck)}" title="Bấm để xem chi tiết · giữ Ctrl rồi bấm để chọn nhiều dòng"><td class="tc num">${x.stt}</td><td><b class="gtrn">${esc(c.n)}</b>${c.sp?`<small class="spec">${esc(c.sp)}</small>`:""}</td><td class="tc">${esc(c.u||"")}</td><td class="r num">${nq(c.q)}</td>${DG?`<td class="r num gdg">${d(vt)}</td><td class="r num gdg">${d(nc)}</td><td class="r num gdg"><b>${d(c.v)}</b></td>`:""}<td><div class="gtlu">${x.ok?"":`<span class="gtlnd">Chưa giao đơn vị</span>`}${G.map(o=>{const u=gtUnCur(p,o.g);const RR=R.filter(r=>r.o===o),rr=RR[0],mix=new Set(RR.map(r=>r.t||o.g.t)).size>1,tt=(c.ct&&c.ct.m==="tron")||mix||o.g.t==="g"||!rr||rr.bv!=null||rr.o.ty==="tg"?"g":(rr.t||o.g.t);/* trọn gói: một màu hồng riêng (anh Chung 18/11/2026) */return u?`<span class="gtlg ${tt==="v"?"v":tt==="n"?"n":"g"}" title="${esc(o.g.name)}">${esc(u)}</span>`:""}).join("")}</div></td></tr>`+gtVsRows(p,x,DG)}).join("");
   return`<div class="gtlm"><div class="gtlmh" title="Bấm vào dòng để xem chi tiết bên phải · giữ Ctrl rồi bấm nhiều dòng để giao đơn vị một lần"><b>${esc(dm||"Tất cả đầu mục")}</b>${nd?`<span class="st bad">${nd} chưa giao đơn vị</span>`:rows.length?`<span class="st ok">Đã giao đủ</span>`:""}</div>
