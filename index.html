@@ -9672,8 +9672,8 @@ function rvTake(g,c,h,bo){
   return dtPT(g,c)?dtGia(c,h)||{c,h}:m.price==null?{c,h}:{c,h,vl:m.vt==null?null:h*m.vt,nc:m.nc==null?null:h*m.nc,g:h*m.price}
 }
 /* Lấy lại đơn giá gốc: chỉ thay chỗ RATE đang có giá. RATE chưa có giá, hoặc mã chỉ có riêng trong gói, thì dòng giữ nguyên giá và phân tích.
-   Giá tài nguyên nhập tay trong gói luôn giữ nguyên, kể cả khi RATE có giá. Tài nguyên mà RATE chưa có giá thì giữ giá đang dùng trong gói. RATE chỉ có giá gộp thì phân tích của gói vẫn được giữ nếu ra được giá.
-   Tài nguyên đang tính giá cho mã giữ nguyên thì không ghi đè: mã theo RATE dùng bản riêng "<mã>-rate". */
+   Giá tài nguyên nhập tay mà dòng BOQ gốc dùng thì luôn giữ nguyên, kể cả khi RATE có giá; công tác do người thêm thì theo RATE. Tài nguyên mà RATE chưa có giá thì giữ giá đang dùng trong gói. RATE chỉ có giá gộp thì phân tích của gói vẫn được giữ nếu ra được giá.
+   Tài nguyên đang tính giá cho mã giữ nguyên, hoặc mang giá nhập tay, thì không ghi đè: mã theo RATE dùng bản riêng "<mã>-rate". */
 const rvTay=t=>!!t?.tay&&t.g!=null;
 /* Chép tài nguyên của thư viện sang gói: bỏ dấu nhập tay, kẻo lần sau tưởng là giá riêng của gói mà không theo RATE nữa */
 const rvTnLib=t=>{const {tay,...r}=structuredClone(t);return r};
@@ -9690,14 +9690,19 @@ function rvRefresh(g){
   }
   if(theo.length||g.dg){
     const khoa=new Set(),moi=new Set(theo),cung=(a,b)=>!rvTay(a)&&(a?.g??null)===(b.g??null)&&(a?.loai||"VL")===(b.loai||"VL");
-    const cua=(c,ma)=>pt[c]?.l.find(y=>y.ma===ma||y.ma.startsWith(ma+"-rate"));
-    const giu=(c,ma)=>{const co=cua(c,ma)?.ma,k=co||ma;return rvTay(tn[k])||co&&lib.tn[ma]?.g==null&&tn[k]?.g!=null?k:null};
-    /* Công tác do người thêm: giá tài nguyên theo thư viện; dấu nhập tay chép sang từ trước không tính là giá riêng của gói.
-       Tài nguyên mà dòng khác (không phải người thêm) cũng dùng thì giá nhập tay giữ nguyên. */
-    const them=new Set(),khac=new Set(),rieng=new Set();
-    g.hms.forEach(h=>h.lines.forEach(l=>{const c=g.gia[l.code]?.c;if(c)(rvAdded(h,l)?them:khac).add(c)}));
-    for(const c of khac){pt[c]?.l.forEach(y=>rieng.add(y.ma));lib.pt[c]?.l.forEach(x=>rieng.add(cua(c,x.ma)?.ma||x.ma))}
-    for(const c of them)if(theo.includes(c))lib.pt[c].l.forEach(x=>{const k=cua(c,x.ma)?.ma||x.ma;if(!rieng.has(k)&&rvTay(tn[k])&&lib.tn[x.ma]?.g!=null)tn[k]=rvTnLib(tn[k])});
+    const cua=(c,ma)=>pt[c]?.l.find(y=>y.ma===ma||y.ma.startsWith(ma)&&/^-rate\d*$/.test(y.ma.slice(ma.length)));
+    /* Ai sở hữu giá nhập tay: phân tích đang có trong gói của mọi mã, trừ mã chỉ công tác do người thêm dùng (theoLib).
+       Dòng nhập tay cả dòng không lấy giá từ tài nguyên nên không giữ mã lại. Một mã vừa ở dòng BOQ vừa ở công tác người thêm thì theo dòng BOQ, vì chung một phân tích.
+       Dấu nhập tay không có chủ là dấu chép từ thư viện sang: bỏ. Có chủ thì giữ, công tác người thêm sang bản "-rate". */
+    const boq=new Set(),them=new Set(),chu=new Set();
+    g.hms.forEach(h=>h.lines.forEach(l=>{const e=g.gia[l.code];if(!e?.c)return;if(rvAdded(h,l))them.add(e.c);else if(e.tv==null&&e.tn==null)boq.add(e.c)}));
+    const theoLib=new Set(theo.filter(c=>them.has(c)&&!boq.has(c)));
+    for(const c in pt)if(!theoLib.has(c))pt[c].l.forEach(y=>chu.add(y.ma));
+    for(const c of theoLib)lib.pt[c].l.forEach(x=>{const k=cua(c,x.ma)?.ma||x.ma;if(!chu.has(k)&&rvTay(tn[k])&&lib.tn[x.ma]?.g!=null)tn[k]=rvTnLib(tn[k])});
+    /* Tài nguyên mà mã c giữ giá đang dùng, không lấy của thư viện */
+    const giu=(c,ma)=>{const co=cua(c,ma)?.ma,k=co||ma,coGia=lib.tn[ma]?.g!=null;
+      if(theoLib.has(c)&&coGia)return null;
+      return rvTay(tn[k])||co&&!coGia&&tn[k]?.g!=null?k:null};
     for(const k in tn)if(rvTay(tn[k]))khoa.add(k);
     for(const c in pt)if(!moi.has(c))pt[c].l.forEach(x=>khoa.add(x.ma));
     for(const c of theo)lib.pt[c].l.forEach(x=>{const k=giu(c,x.ma);if(k)khoa.add(k)});
