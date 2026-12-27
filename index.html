@@ -2372,29 +2372,79 @@ html body .t.llb.dtb td:first-child,html body .t.llb.dtb th:first-child{padding-
 @media(max-width:600px){html body .gtbar .gtseg{grid-template-columns:1fr;height:auto!important;max-height:none!important;padding:3px}html body .gtbar .gtseg button{height:auto!important;min-height:38px;justify-content:flex-start;text-align:left}}
 
 /* Văn phòng agent: một tầng văn phòng nhìn chéo vẽ bằng SVG, mỗi khu một chức vụ; điện thoại hiện danh sách */
-.vpbar{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font-size:12px;color:var(--ink2)}
-.vpbar b{font-weight:700;color:var(--ink)}
-.vpbar .vpk{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--line)}
-.vpbar .vpk i{width:8px;height:8px;border-radius:50%;background:#12A150}.vpbar .vpk.off i{background:#B6B8C2}
 .vpstage{border-radius:28px;background:radial-gradient(120% 90% at 50% 0%,#16246B 0%,#0A1136 48%,#050819 100%);box-shadow:0 0 0 1px rgba(110,140,255,.35),0 18px 50px -22px rgba(40,70,255,.6);padding:6px 10px 0;overflow:hidden}
 .vpstage svg{display:block;width:100%;max-width:1100px;height:auto;margin:0 auto}
 .vpman.live{animation:vpb 2.4s ease-in-out infinite}
 .vpglow{animation:vpg 2.4s ease-in-out infinite}
 @keyframes vpb{50%{transform:translateY(-2px)}}
 @keyframes vpg{50%{opacity:.35}}
-.vplist{display:none;gap:10px;flex-direction:column}
-.vpli{display:flex;gap:12px;align-items:center;padding:10px 14px 10px 10px;border-radius:20px;background:linear-gradient(135deg,#0B1236,#16225A);box-shadow:0 0 0 1px rgba(110,140,255,.3);border-left:6px solid var(--zc)}
-.vpli svg{flex:none;width:56px;height:70px}
-.vpli div{min-width:0}
-.vpli h3{margin:0;font-size:12px;font-weight:700;color:var(--zt)}
-.vpli b{display:block;font-size:15px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;color:#fff}
-.vpli em{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:2px 10px;border-radius:999px;font-style:normal;font-size:12px;font-weight:700;background:rgba(46,230,160,.16);color:#7FF0C4}
-.vpli em:before{content:"";width:7px;height:7px;border-radius:50%;background:#2EE6A0}
-.vpli.off{border-left-color:rgba(140,150,200,.45)}.vpli.off h3{color:#8A93B8}.vpli.off b{color:#A9B2D6}
-.vpli.off em{background:rgba(140,150,200,.16);color:#8A93B8}.vpli.off em:before{background:#59628A}
-.vpnote{margin:14px 0 0;font-size:12px;color:var(--ink2)}
 @media(prefers-reduced-motion:reduce){.vpman.live,.vpglow{animation:none}}
-@media(max-width:760px){.vpstage{display:none}.vplist{display:flex}}
+#vpOffice button{font:inherit;cursor:pointer;background:transparent;border:none;padding:0}
+#vpOffice .line,#vpOffice .actions,#vpOffice .switches{display:flex;align-items:center;gap:10px}
+#vpOffice small,#vpOffice label,#vpOffice .status,#vpOffice .tag,#vpOffice .switches{font-size:12px;font-weight:700}
+#vpOffice .vpstage{display:grid;grid-template-columns:repeat(3,1fr);padding:18px 0 22px;position:relative}
+#vpOffice .vpstage .stars{position:absolute;inset:0;max-width:none;height:100%;pointer-events:none}
+#vpOffice article{position:relative;text-align:center;color:white;min-width:0}
+#vpOffice article+article{border-left:1px solid #abbfff33}
+#vpOffice .pick{display:flex;align-items:center;flex-direction:column;width:100%;color:white;gap:5px}
+#vpOffice .pick svg{width:245px;max-width:90%;transition:transform .18s}
+#vpOffice .pick:enabled:hover svg{transform:translateY(-4px)}
+#vpOffice .pick b{font-size:18px}#vpOffice .pick small{font-size:15px;font-weight:400;color:#c6d1fb}
+#vpOffice .tag,#vpOffice .status{display:inline-flex;gap:6px;align-items:center;border-radius:30px;padding:4px 10px;white-space:nowrap}
+#vpOffice .tag:before,#vpOffice .status:before{content:"";width:7px;height:7px;border-radius:100%;background:currentColor}
+#vpOffice .s0{--tone:#ffcb75;--fg:#8a5000;--soft:#fff0d8}#vpOffice .s1{--tone:#92cdff;--fg:#1954b0;--soft:#e2eeff}#vpOffice .s2{--tone:#7ff0c4;--fg:#087542;--soft:#ddf5e6}#vpOffice .s3{--tone:#c3c9df;--fg:#53576a;--soft:#eceef4}
+#vpOffice .tag{background:color-mix(in srgb,var(--tone) 14%,transparent);color:var(--tone);margin:2px 0}
+#vpOffice .status{background:var(--soft);color:var(--fg)}
+#vpOffice .actions{justify-content:center;margin-top:14px}#vpOffice .actions button,#vpOffice .primary,#vpOffice .cancel{border-radius:24px;padding:9px 19px;font-weight:600;background:white;color:#0a2486}
+#vpOffice .actions .result{color:white;background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff55}
+#vpOffice button:disabled{opacity:.6;cursor:default}#vpOffice .actions button:enabled:hover,#vpOffice .primary:hover{filter:brightness(.9)}
+#vpOffice .switches{position:absolute;right:16px;top:4px;color:#fff;z-index:1}
+#vpOffice .switches i{background:#8089a5;width:36px;padding:3px;border-radius:30px}
+#vpOffice .switches i:after{content:"";display:block;width:16px;height:16px;border-radius:50%;background:white}
+#vpOffice .switches[aria-checked=true] i{background:#12a150}#vpOffice .switches[aria-checked=true] i:after{margin-left:auto}
+#vpOffice .card{margin-top:20px;padding:18px 22px}#vpOffice .line{justify-content:space-between}#vpOffice h2{font-size:18px;margin:0}#vpOffice #vpCount{color:var(--ink2);font-size:15px;margin-left:5px}
+#vpOffice .row{display:grid;grid-template-columns:1.25fr 1.25fr 2fr 1.05fr 1fr 145px 85px;gap:12px;align-items:center;padding:13px 12px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#vpOffice .head{background:#e8ebf5;border:0;border-radius:12px;color:#394567;font-size:12px;font-weight:bold;padding-block:9px;margin-top:14px}
+#vpOffice .row b{font-weight:600}#vpOffice .row .status{justify-self:start}#vpOffice .link{color:#0a389f;font-weight:600;text-align:left}#vpOffice .link:hover{text-decoration:underline}
+#vpOffice dialog{border:0;border-radius:24px;padding:24px;width:min(460px,94vw);color:inherit;box-shadow:0 15px 60px #060d3c33;overflow-wrap:anywhere}
+#vpOffice dialog::backdrop{background:#040c33a6}#vpOffice form label{display:block;margin-top:16px}
+#vpOffice select,#vpOffice textarea{display:block;width:100%;font:15px Arial;padding:12px;border-radius:12px;background:white;border:1px solid #cdd3e5;margin-top:5px;resize:vertical}
+#vpOffice dialog .line{margin-top:20px}#vpOffice .primary{background:#0a2486;color:white}#vpOffice .cancel{background:#eceef6}#vpOffice dialog p{white-space:pre-wrap}
+#vpOffice .vpstage .mini{display:none}#vpOffice .role{width:auto;margin:0;font-size:12px;font-weight:700;flex:none}#vpOffice .vpstage .stars{width:100%}#vpOffice .vpstage .pick .scene{width:245px;max-width:90%}
+@media(max-width:1080px){
+#vpOffice .row{grid-template-columns:1fr 1fr 140px;gap:5px 14px}#vpOffice .head{display:none}#vpOffice .row .task{grid-row:2;grid-column:1/3}#vpOffice .row b{grid-area:1/1}#vpOffice .row .pkg{grid-area:1/2}#vpOffice .row .status{grid-area:1/3}#vpOffice .row .link{grid-area:2/3}#vpOffice .row .who{grid-area:3/1}#vpOffice .row time{grid-area:3/2}#vpOffice .row .who,#vpOffice .row time{font-size:12px;color:#535668}#vpOffice .card>.line{margin-bottom:12px}
+#vpOffice .pick b{font-size:16px}#vpOffice .switches{top:0;right:8px}#vpOffice .owner article{padding-top:28px}
+}
+@media(max-width:760px){
+#vpOffice .vh>div{display:block}#vpOffice .vh p{font-size:12px;margin-top:4px}#vpOffice .vpstage{display:flex;flex-direction:column;gap:10px;padding:0;background:none;box-shadow:none;overflow:visible}
+#vpOffice .vpstage .stars,#vpOffice .vpstage .scene{display:none}#vpOffice .vpstage .pick .mini{display:block;width:62px;height:66px;margin:0;grid-row:1/4}
+#vpOffice article,#vpOffice .owner article{display:block;text-align:left;padding:12px 10px;border-left:5px solid var(--zc)}
+#vpOffice .pick{display:grid;grid-template-columns:64px minmax(0,1fr);text-align:left;gap:2px 8px}#vpOffice .pick b{font-size:15px}#vpOffice .pick small{font-size:12px}#vpOffice .tag{justify-self:start;padding:3px 8px}
+#vpOffice .actions{justify-content:flex-end;gap:8px;margin:6px 0 0}#vpOffice .actions .assign,#vpOffice .actions .result{font-size:12px;padding:8px 14px}
+#vpOffice .owner .switches{top:9px;right:10px}#vpOffice .owner .switches span{display:none}
+#vpOffice .card{margin-top:14px;padding:15px 13px;border-radius:20px}#vpOffice .search{min-width:0;width:55%;padding:8px 10px}#vpOffice .search input{font-size:12px;width:100%}#vpOffice h2{font-size:15px}#vpOffice #vpCount{font-size:12px}
+#vpOffice .row{grid-template-columns:1fr auto;padding:12px 0;gap:4px 6px}#vpOffice .row b{grid-area:1/1}#vpOffice .row .status{grid-area:1/2;justify-self:end;padding:3px 7px}#vpOffice .row .pkg{grid-area:2/1;color:#525b76;font-size:12px}#vpOffice .row .link{grid-area:2/2;justify-self:end;font-size:12px}#vpOffice .row .task{grid-area:3/1/4/3}#vpOffice .row .who{grid-area:4/1}#vpOffice .row time{grid-area:4/2;text-align:right}#vpOffice .head{display:none}
+}
+@media(max-width:370px){#vpOffice .vpstage .pick .mini{width:40px}#vpOffice .pick{grid-template-columns:40px 1fr}#vpOffice .actions button{padding:6px 10px!important}#vpOffice .owner .switches{position:static;margin:0 0 5px auto}#vpOffice .sample{padding:5px}#vpOffice .row b{font-size:13px}}
+
+#vpOffice .card[hidden],#vpOffice .vpstage:empty{display:none}
+#vpOffice .line{flex-wrap:wrap}
+#vpOffice .pick small{max-width:95%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vpOffice .search input{width:100%;min-width:0}
+#vpOffice .actions{flex-wrap:wrap}
+#vpOffice .row>*{min-width:0}
+#vpOffice .row .link{font-size:13px}
+#vpOffice .task{white-space:pre-wrap}
+#vpInfo:not(:empty){margin:10px 0}
+#vpOffice form [role=alert]{color:#ab3020}
+@media(max-width:760px){
+ #vpOffice article{border-radius:20px;background:linear-gradient(135deg,#0B1236,#16225A)}
+ #vpOffice .owner .pick b{padding-right:40px}
+ #vpOffice .search{flex:1;padding:6px}
+ #vpOffice .row{grid-template-columns:minmax(0,1fr) minmax(90px,auto)}
+ #vpOffice .row time{max-width:110px}
+ #vpOffice .pick small{width:100%}
+}
 @media(max-width:600px){html body .dthesoi[data-dtm="han"]{width:auto;min-width:112px;padding-left:6px;padding-right:6px;box-sizing:border-box}}/* Số đỏ trên thẻ menu không đè chữ (24/12/2026) */
 @media (min-width:1181px) and (max-width:1628px){.ngmtb{left:10px;top:-6px}}
 @media (min-width:1629px) and (max-width:1748px){.ngmtb{left:16px;top:-6px}}
@@ -5589,7 +5639,96 @@ const sigCard=()=>{const me=window.NGApp&&NGApp.uid;return card("Chữ ký của
   <div class="sgbt" id="sgbt"><label class="pill" style="${sv("hr")};cursor:pointer"><input type="file" id="sgf" accept="image/png,image/jpeg,image/webp" hidden><span class="dot">${icc("up",2)}</span>Tải ảnh chữ ký</label><button class="back" data-sg="draw">Ký trực tiếp</button><button class="back" data-sg="del">Xoá chữ ký</button></div>
   <div class="sgbt" id="sgbt2" hidden><button class="pill" data-sg="save" style="${sv("rev")}"><span class="dot">${icc("ok",2)}</span>Lưu chữ ký</button><button class="back" data-sg="clr">Ký lại</button><button class="back" data-sg="cx">Huỷ</button></div>
   <div class="sub" id="sgmsg"></div></div>`,"span3")};
-const adminView=t=>{const bd=window.NGApp&&NGApp.board,ak=acctOK();if(!bd&&t!=="hd"&&!(ak&&t==="tk"))t="mk";admTab=t;return`<div class="vh"><div><h1>${bd?"Quản trị":ak?"Tài khoản":"Tài khoản của tôi"}</h1><p>${t==="ai"?"Kết nối trí tuệ nhân tạo dùng để đọc báo giá và xếp hồ sơ":t==="bh"?"Những gì anh đã sửa hoặc dặn, AI đọc lại mỗi lần làm việc để làm đúng ý anh":t==="do"?"Mỗi lần web gọi Claude được ghi lại: việc gì, mẫu nào, bao nhiêu token, mất bao lâu, chi phí ước tính":t==="mk"?"Đổi mật khẩu đăng nhập và chữ ký của anh/chị":t==="bc"?"Bao nhiêu file đã có bản chữ để Claude tra cứu · file có chữ tách ngay khi tải lên · PDF scan Claude chép nguyên văn mỗi ngày 2 đợt 6:00 và 13:00":t==="hd"?"Cách dùng từng màn hình, tab, nút bấm · tìm nhanh bằng ô tìm bên dưới":t==="pq"?"Mỗi chức danh được xem, được sửa những màn hình, tab nào · Admin, Tổng giám đốc cài đặt, bổ sung quyền":t==="wf"?"Các bước duyệt của từng loại phiếu · thêm, bớt, đổi người duyệt khi cần · mỗi bước có thông báo đến người duyệt":"Vai trò áp cho toàn công ty, mọi dự án · riêng Chỉ huy trưởng phân theo từng công trường"}</p></div></div>${bd?`<div class="sheets" role="tablist">${pill("hr","Tài khoản & vai trò","quan-tri",t==="tk")}${pill("rose","Phân quyền","quan-tri-pq",t==="pq")}${pill("sky","Kết nối AI","quan-tri-ai",t==="ai")}${pill("pyc","Luồng duyệt","quan-tri-wf",t==="wf")}${pill("rev","Đo lường AI","quan-tri-do",t==="do")}${pill("files","Bản chữ tài liệu","quan-tri-bc",t==="bc")}${pill("brief","Bài học cho AI","quan-tri-bh",t==="bh")}${pill("inbox","Mật khẩu & chữ ký","quan-tri-mk",t==="mk")}${pill("rep","Hướng dẫn sử dụng","quan-tri-hd",t==="hd")}</div>`:`<div class="sheets" role="tablist">${ak?pill("hr","Tài khoản nhân viên","quan-tri",t==="tk"):""}${pill("inbox","Mật khẩu & chữ ký","quan-tri-mk",t==="mk")}${pill("rep","Hướng dẫn sử dụng","quan-tri-hd",t==="hd")}</div>`}<div class="vgrid" id="adm">${t==="hd"?hdView():t==="mk"?pwCard()+sigCard():`<section class="card span3"><span class="sub">Đang tải…</span></section>`}</div>`};
+window.moGopY=async function(){
+  if(NGApp.guest||NGApp.as||!NGApp.uid||document.querySelector("#ngGopY"))return;
+  const sb=NGB.sb(),d=document.createElement("dialog");
+  d.id="ngGopY";
+  d.innerHTML=`<style>
+  #ngGopY{margin:auto;width:min(780px,94vw);max-height:90dvh;padding:22px;border:none;border-radius:18px;color:#16171c;background:white;font:15px/1.45 Arial,sans-serif;box-sizing:border-box}
+  #ngGopY::backdrop{background:#14192266}
+  #ngGopY :is(header,footer){display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+  #ngGopY button{cursor:pointer;border:none;border-radius:20px;background:#eef0f4;color:#252733;padding:9px 16px;font:600 15px Arial}
+  #ngGopY button.ok{background:#ac161e;color:white}
+  #ngGopY button:disabled{opacity:.55}
+  #ngGopY :is(input,textarea,select){display:block;box-sizing:border-box;width:100%;padding:10px;border:1px solid #c7cbd4;border-radius:8px;font:inherit;color:inherit;background:white;margin:5px 0 12px}
+  #ngGopY .doi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px}
+  #ngGopY article{border-top:1px solid #ddd;padding:14px 0;overflow-wrap:anywhere}
+  #ngGopY section{background:#f4f5f7;border-radius:9px;padding:12px;white-space:pre-wrap;max-height:240px;overflow:auto}
+  #ngGopY section+section{background:#edf8f1}
+  #ngGopY p{color:#575d69;margin:8px 0 14px}
+  </style><header><strong style="font-size:21px">Góp ý cho trợ lý</strong><button type="button">Đóng</button></header>
+  <p role="status">Đang kiểm tra quyền…</p>
+  <form hidden><div class="doi"><label>Loại nội dung<select name="loai"><option value="skill">Skill</option><option value="bai">Bài trong kho</option></select></label>
+  <label>Tên hoặc mã mục<input name="muc" required maxlength="200"></label></div>
+  <div class="doi"><label>Nội dung hiện tại<textarea rows="4" name="cu" required maxlength="12000"></textarea></label>
+  <label>Đề nghị thay bằng<textarea rows="4" name="moi" required maxlength="12000"></textarea></label></div>
+  <footer><span>Chỉ áp dụng sau khi quản trị viên duyệt và phát hành.</span><button class="ok">Gửi đề xuất</button></footer></form>
+  <h3></h3><div class="ds"></div><button hidden>Xem thêm</button>`;
+  document.body.append(d);
+  const q=s=>d.querySelector(s),msg=q("p"),form=q("form"),more=d.lastElementChild;
+  q("button").onclick=()=>d.close();
+  d.onclose=()=>d.remove();
+  d.showModal();
+  const table=()=>sb.from("tro_ly_de_xuat");
+  let admin=false,busy=false,offset=0;
+  async function run(fn){
+    if(busy)return;
+    busy=true;
+    try{await fn()}catch(e){msg.textContent=e.message==="cu"?"Đề xuất đã được xử lý. Mở lại để xem.":"Thao tác chưa xác nhận được. Mở lại để kiểm tra quyền và dữ liệu."}
+    finally{busy=false}
+  }
+  function render(x){
+    const a=document.createElement("article");
+    a.innerHTML=`<header><b></b><strong></strong></header><p></p><div class="doi"><section></section><section></section></div>`;
+    a.querySelector("b").textContent=(x.loai==="skill"?"Skill":"Bài")+" · "+x.muc;
+    a.querySelector("strong").textContent=({cho:"Chờ duyệt",duyet:"Đã duyệt",bac:"Đã bác"})[x.trang_thai];
+    a.querySelector("p").textContent=new Date(x.tao_luc).toLocaleString("vi-VN")+(admin?" · Người gửi "+x.nguoi_gui:"");
+    a.querySelector("section").textContent="Hiện tại\n"+x.cu;
+    a.querySelector("section+section").textContent="Đề nghị\n"+x.moi;
+    if(admin&&x.trang_thai==="cho"){
+      a.insertAdjacentHTML("beforeend",'<footer style="margin-top:12px"><button>Bác</button><button class="ok">Duyệt</button></footer>');
+      for(const btn of a.querySelectorAll("button"))btn.onclick=()=>run(async()=>{
+        if(!confirm(btn.textContent+" đề xuất này?"))return;
+        const {data,error}=await table().update({trang_thai:btn.className?"duyet":"bac"}).eq("id",x.id).eq("trang_thai","cho").select().maybeSingle();
+        if(error)throw error;
+        if(!data)throw Error("cu");
+        a.replaceWith(render(data));
+        msg.textContent="Đã lưu quyết định.";
+      });
+    }
+    return a;
+  }
+  async function load(){
+    const {data,error}=await table().select().order("tao_luc",{ascending:false}).order("id").range(offset,offset+19);
+    if(error)throw error;
+    if(!offset)q(".ds").replaceChildren();
+    q(".ds").append(...data.map(render));
+    offset+=data.length;
+    if(!offset)q(".ds").textContent="Chưa có đề xuất.";
+    more.hidden=data.length<20;
+  }
+  more.onclick=()=>run(load);
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const row=Object.fromEntries(new FormData(form));
+    if(Object.values(row).some(v=>!v.trim())||row.cu===row.moi){msg.textContent="Điền đủ thông tin và thay đổi nội dung đề nghị.";return}
+    run(async()=>{
+      const {error}=await table().insert(row);
+      if(error)throw error;
+      form.reset();msg.textContent="Đã gửi đề xuất.";offset=0;await load();
+    });
+  };
+  await run(async()=>{
+    const [gui,qt]=await Promise.all([sb.rpc("ket_noi_duoc"),sb.rpc("de_xuat_admin")]);
+    if(gui.error||qt.error)throw gui.error||qt.error;
+    admin=qt.data===true;
+    form.hidden=!gui.data;
+    msg.textContent=gui.data||admin?"":"Tài khoản chưa được cấp quyền gửi.";
+    q("h3").textContent=admin?"Tất cả đề xuất":"Đề xuất của tôi";
+    await load();
+  });
+};
+const adminView=t=>{const bd=window.NGApp&&NGApp.board,ak=acctOK();if(!bd&&t!=="hd"&&!(ak&&t==="tk"))t="mk";admTab=t;return`<div class="vh"><div><h1>${bd?"Quản trị":ak?"Tài khoản":"Tài khoản của tôi"}</h1><p>${t==="ai"?"Kết nối trí tuệ nhân tạo dùng để đọc báo giá và xếp hồ sơ":t==="bh"?"Những gì anh đã sửa hoặc dặn, AI đọc lại mỗi lần làm việc để làm đúng ý anh":t==="do"?"Mỗi lần web gọi Claude được ghi lại: việc gì, mẫu nào, bao nhiêu token, mất bao lâu, chi phí ước tính":t==="mk"?"Đổi mật khẩu đăng nhập và chữ ký của anh/chị":t==="bc"?"Bao nhiêu file đã có bản chữ để Claude tra cứu · file có chữ tách ngay khi tải lên · PDF scan Claude chép nguyên văn mỗi ngày 2 đợt 6:00 và 13:00":t==="hd"?"Cách dùng từng màn hình, tab, nút bấm · tìm nhanh bằng ô tìm bên dưới":t==="pq"?"Mỗi chức danh được xem, được sửa những màn hình, tab nào · Admin, Tổng giám đốc cài đặt, bổ sung quyền":t==="wf"?"Các bước duyệt của từng loại phiếu · thêm, bớt, đổi người duyệt khi cần · mỗi bước có thông báo đến người duyệt":"Vai trò áp cho toàn công ty, mọi dự án · riêng Chỉ huy trưởng phân theo từng công trường"}</p></div>${NGApp.uid&&!NGApp.guest&&!NGApp.as?'<button class="pill" type="button" onclick="moGopY()">Góp ý cho trợ lý</button>':""}</div>${bd?`<div class="sheets" role="tablist">${pill("hr","Tài khoản & vai trò","quan-tri",t==="tk")}${pill("rose","Phân quyền","quan-tri-pq",t==="pq")}${pill("sky","Kết nối AI","quan-tri-ai",t==="ai")}${pill("pyc","Luồng duyệt","quan-tri-wf",t==="wf")}${pill("rev","Đo lường AI","quan-tri-do",t==="do")}${pill("files","Bản chữ tài liệu","quan-tri-bc",t==="bc")}${pill("brief","Bài học cho AI","quan-tri-bh",t==="bh")}${pill("inbox","Mật khẩu & chữ ký","quan-tri-mk",t==="mk")}${pill("rep","Hướng dẫn sử dụng","quan-tri-hd",t==="hd")}</div>`:`<div class="sheets" role="tablist">${ak?pill("hr","Tài khoản nhân viên","quan-tri",t==="tk"):""}${pill("inbox","Mật khẩu & chữ ký","quan-tri-mk",t==="mk")}${pill("rep","Hướng dẫn sử dụng","quan-tri-hd",t==="hd")}</div>`}<div class="vgrid" id="adm">${t==="hd"?hdView():t==="mk"?pwCard()+sigCard():`<section class="card span3"><span class="sub">Đang tải…</span></section>`}</div>`};
 const LOGIN_DOMAIN="namgiang-ec.pages.dev";
 const genPw=()=>{const c="abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789",a=crypto.getRandomValues(new Uint32Array(10));return [...a].map(x=>c[x%c.length]).join("")};
 /* ---------- Đo lường AI: đọc bảng ai_usage, gom theo tác vụ, mẫu, ngày ---------- */
@@ -6775,17 +6914,6 @@ document.addEventListener("mousemove",e=>{if(true)return;const B=document.body,o
 document.addEventListener("click",e=>{if(!ngWide())return;if(e.target.closest("[data-ngboard]")){e.stopPropagation();ngBoard();return}if(e.target.closest(".ngside .ngit[data-go]"))ngBoard(false)});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;ngBoard(false);document.body.classList.remove("ngsideopen");const p=document.getElementById("ngpop");if(p)p.remove()});
 
-/* Văn phòng agent. Thêm agent mới = thêm 1 dòng vào VP_AG (zone trùng id khu ở VP_ZN). live:true chỉ khi agent thật sự chạy; việc đang làm (task) chỉ ghi khi có dữ liệu thật. */
-const VP_ZN=[["bdh","Ban điều hành","#0A2486","#0A2486"],["kh","Kế hoạch – Chi phí","#C21FC9","#8E1496"],["hd","Hợp đồng – Tài chính","#0E9F9A","#0A6E6A"],["kt","Kế toán – Vật tư","#BE185D","#9D174D"],["tc","Thi công","#F08A24","#A0560B"],["kc","Kỹ thuật – Chất lượng","#2D3CE6","#1E2BC4"],["at","An toàn","#12A150","#0B6B34"],["hs","Hồ sơ","#8B5CF6","#6D3FD0"]];
-const VP_AG=[
- {id:"tro-ly-nam-giang",zone:"bdh",name:"Trợ lý Nam Giang",role:"Trợ lý chung",desc:"Trả lời và làm việc trực tiếp với dữ liệu web qua Supabase",live:true},
- {id:"kh",zone:"kh",name:"Trợ lý Kế hoạch",role:"Chưa kích hoạt",desc:"BOQ, giá vốn, tiến độ, bóc tách giao thầu"},
- {id:"hd",zone:"hd",name:"Trợ lý Hợp đồng",role:"Chưa kích hoạt",desc:"Hợp đồng, thanh toán, dòng tiền"},
- {id:"kt",zone:"kt",name:"Trợ lý Kế toán",role:"Chưa kích hoạt",desc:"Công nợ, phiếu đề nghị, vật tư"},
- {id:"tc",zone:"tc",name:"Trợ lý Thi công",role:"Chưa kích hoạt",desc:"Nhật ký công trường, khối lượng thực hiện"},
- {id:"kc",zone:"kc",name:"Trợ lý Kỹ thuật",role:"Chưa kích hoạt",desc:"Bản vẽ, nghiệm thu, hồ sơ chất lượng"},
- {id:"at",zone:"at",name:"Trợ lý An toàn",role:"Chưa kích hoạt",desc:"An toàn lao động, kiểm tra hiện trường"},
- {id:"hs",zone:"hs",name:"Trợ lý Hồ sơ",role:"Chưa kích hoạt",desc:"Lưu trữ, tra cứu hồ sơ dự án"}];
 function vpHex(r,g,b){return"#"+[r,g,b].map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,"0")).join("")}
 function vpMix(h,t){const n=parseInt(h.slice(1),16),m=v=>Math.round(v+(255-v)*t);return vpHex(m(n>>16),m(n>>8&255),m(n&255))}
 function vpDk(h,t){const n=parseInt(h.slice(1),16),m=v=>Math.round(v*(1-t));return vpHex(m(n>>16),m(n>>8&255),m(n&255))}
@@ -6800,17 +6928,9 @@ function vpHead(cx,cy,k,on,acc){const i=++vpN,w=on?"#FFFFFF":"#EEF0F5",wd=on?"#D
  +`<rect x="-47" y="-11" width="9" height="26" rx="4.5" fill="${a}"/><rect x="38" y="-11" width="9" height="26" rx="4.5" fill="${a}"/><rect x="-45.5" y="-3" width="3" height="10" rx="1.5" fill="${rg}"/><rect x="42.5" y="-3" width="3" height="10" rx="1.5" fill="${rg}"/>`
  +`<path d="M46 11q0 14-16 14" stroke="${gr}" stroke-width="2.4" fill="none"/><circle cx="29" cy="25" r="3" fill="${gr}"/>`
  +`<rect x="-33" y="-24" width="66" height="52" rx="22" fill="url(#vs${i})"/>${eye(-13)}${eye(13)}${brow(-13)}${brow(13)}${mouth}</g></g>`}
-function vpNeon(z){return z[0]==="bdh"?"#4C8DFF":vpMix(z[2],.18)}
-function vpScene(){const X0=470,Y0=150,SX=190,SY=95,W=140,H=70,D=20;
- const A=[X0,Y0-133],B=[X0+836,Y0+285],C=[X0+380,Y0+513],E=[X0-456,Y0+95],lp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
- let gr="";for(let k=1;k<12;k++){const t=k/12,a1=lp(A,E,t),b1=lp(B,C,t),a2=lp(A,B,t),b2=lp(E,C,t);gr+=`<line x1="${a1[0]}" y1="${a1[1]}" x2="${b1[0]}" y2="${b1[1]}"/><line x1="${a2[0]}" y1="${a2[1]}" x2="${b2[0]}" y2="${b2[1]}"/>`}
- let st="";for(let n=0;n<46;n++)st+=`<circle cx="${(n*337)%1306}" cy="${(n*151)%640}" r="${1+(n%3)*.5}" fill="#9DB4FF" opacity="${.18+(n%4)*.12}"/>`;
- const defs=`<defs><linearGradient id="vfl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101C54"/><stop offset="1" stop-color="#060A22"/></linearGradient><filter id="vgl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter></defs>`;
- const fl=`<polygon points="${E[0]},${E[1]} ${C[0]},${C[1]} ${C[0]},${C[1]+14} ${E[0]},${E[1]+14}" fill="#050818"/><polygon points="${C[0]},${C[1]} ${B[0]},${B[1]} ${B[0]},${B[1]+14} ${C[0]},${C[1]+14}" fill="#0A1030"/><polygon points="${A} ${B} ${C} ${E}" fill="url(#vfl)" stroke="#4C6BFF" stroke-opacity=".6" stroke-width="1.5"/><g stroke="#6F8CFF" stroke-opacity=".13">${gr}</g><polyline points="${E} ${C} ${B}" fill="none" stroke="#5B7CFF" stroke-width="2.5" opacity=".9"/>`;
- const pos=[];VP_ZN.forEach((z,n)=>{pos.push({z,i:n%4,j:Math.floor(n/4)})});
- pos.sort((a,b)=>(a.i+a.j)-(b.i+b.j));
- let tiles="",tags="";
- pos.forEach(o=>{const z=o.z,a=VP_AG.find(q=>q.zone===z[0]),on=!!(a&&a.live),nz=vpNeon(z),op=on?1:.5,x=X0+(o.i-o.j)*SX,y=Y0+(o.i+o.j)*SY;
+function vpScene(a,nz){
+const x=0,y=0,W=140,H=70,D=20,on=a.live,op=on?1:.5;
+let tiles="";
   const tp=`${x},${y-H} ${x+W},${y} ${x},${y+H} ${x-W},${y}`,dk=`${x},${y-H*.7} ${x+W*.7},${y} ${x},${y+H*.7} ${x-W*.7},${y}`;
   const dx=x+42,dy=y-5,hp=(u,v)=>`${(x+14+56*u).toFixed(1)},${(y-92+28*u+26*v).toFixed(1)}`;
   let holo=`<polygon points="${x+14},${y-92} ${x+70},${y-64} ${x+70},${y-38} ${x+14},${y-66}" fill="${nz}" fill-opacity="${on?.22:.08}" stroke="${nz}" stroke-opacity="${op}" stroke-width="1.5"/>`;
@@ -6819,15 +6939,133 @@ function vpScene(){const X0=470,Y0=150,SX=190,SY=95,W=140,H=70,D=20;
   `<polygon points="${x-W},${y} ${x},${y+H} ${x},${y+H+D} ${x-W},${y+D}" fill="#080D2B"/><polygon points="${x},${y+H} ${x+W},${y} ${x+W},${y+D} ${x},${y+H+D}" fill="#0E1642"/><polygon points="${tp}" fill="${nz}" fill-opacity="${on?.2:.09}" stroke="${nz}" stroke-opacity="${op}" stroke-width="2"/><polygon points="${dk}" fill="none" stroke="${nz}" stroke-opacity="${op*.3}"/><polyline points="${x-W},${y+D} ${x},${y+H+D} ${x+W},${y+D}" fill="none" stroke="${nz}" stroke-opacity="${op}" stroke-width="2.5"/>`+
   vpBox(dx,dy,112,20,"#1B2763","#0A1033","#111A4A")+`<polygon points="${dx},${dy-53} ${dx+56},${dy-25} ${dx},${dy+3} ${dx-56},${dy-25}" fill="none" stroke="${nz}" stroke-opacity="${op}" stroke-width="1.5"/>`+holo+
   `<ellipse cx="${x-102}" cy="${y-2}" rx="15" ry="6" fill="none" stroke="${nz}" stroke-opacity="${op}" stroke-width="1.5"/><circle cx="${x-102}" cy="${y-14}" r="7" fill="${nz}" opacity="${on?.95:.45}"/>`+vpHead(x-38,y-46,1.3,on,nz)+`</g>`;
-  if(a)tags+=`<g><rect x="${x-92}" y="${y+18}" width="184" height="66" rx="14" fill="#0A1033" fill-opacity=".94" stroke="${nz}" stroke-opacity="${on?.95:.45}" stroke-width="1.5"/><text x="${x}" y="${y+37}" text-anchor="middle" font-size="14.5" font-weight="700" fill="${on?vpMix(nz,.45):"#8A93B8"}">${esc(z[1])}</text><text x="${x}" y="${y+57}" text-anchor="middle" font-size="18" font-weight="700" fill="${on?"#FFFFFF":"#A9B2D6"}">${esc(a.name)}</text><circle cx="${x-42}" cy="${y+71}" r="4.5" fill="${on?"#2EE6A0":"#59628A"}"/><text x="${x-33}" y="${y+75.5}" font-size="14.5" font-weight="700" fill="${on?"#7FF0C4":"#8A93B8"}">${on?"Sẵn sàng":"Chưa kích hoạt"}</text></g>`});
- return`<svg viewBox="0 0 1306 690" role="img" aria-label="Văn phòng agent">${defs}<g font-family="Arial,Helvetica,sans-serif">${st}${fl}${tiles}${tags}</g></svg>`}
-
-function vpView(){const A=VP_AG,on=A.filter(a=>a.live).length;
- const li=VP_ZN.map(z=>{const a=A.find(q=>q.zone===z[0]);if(!a)return"";return`<div class="vpli${a.live?"":" off"}" style="--zc:${vpNeon(z)};--zt:${vpNeon(z)}"><svg viewBox="-50 -42 100 96" aria-hidden="true">${vpHead(0,0,1,!!a.live,z[0]==="bdh"?"#F08A24":z[2]).replace(/<ellipse[^>]*>/g,"")}</svg><div><h3>${esc(z[1])}</h3><b>${esc(a.name)}</b><em>${a.live?"Sẵn sàng":"Chưa kích hoạt"}</em></div></div>`}).join("");
- return`<div class="vh"><div><h1>Văn phòng agent</h1><p>Mỗi chức vụ một khu làm việc; khu sáng là agent đang hoạt động thật</p></div></div>
- <div class="vpbar"><span class="vpk"><i></i><b>${on}</b> đang hoạt động</span><span class="vpk off"><i></i><b>${A.length-on}</b> chưa kích hoạt</span></div>
- <div class="vpstage">${vpScene()}</div><div class="vplist">${li}</div>
- <p class="vpnote">Sau này Trợ lý Nam Giang tách thành các agent theo chức vụ: mỗi agent mới chỉ cần thêm một dòng vào danh sách.</p>`}
+return '<svg class="scene" viewBox="-175 -110 350 217" aria-hidden="true">'+tiles+'</svg>'}
+function vpSky(){
+ let st="";for(let n=0;n<46;n++)st+=`<circle cx="${(n*337)%1306}" cy="${(n*151)%640}" r="${1+(n%3)*.5}" fill="#9DB4FF" opacity="${.18+(n%4)*.12}"/>`;
+ const defs=`<defs><linearGradient id="vfl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101C54"/><stop offset="1" stop-color="#060A22"/></linearGradient><filter id="vgl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter></defs>`;
+return '<svg class="stars" viewBox="0 0 1306 640" preserveAspectRatio="none" aria-hidden="true">'+defs+st+'</svg>'}
+const VP_AG=[
+ {id:"tro-ly-nam-giang",name:"Trợ lý Nam Giang",color:"#4C8DFF",action:"Hỏi"},
+ {id:"dau-thau",name:"Đấu thầu",color:"#CD54DC",action:"Giao việc"},
+ {id:"bptc",name:"Biện pháp thi công",color:"#F8A14D",action:"Giao việc"}
+];
+function vpView(){
+ if(NGApp.as||!NGApp.uid)return '<div class="vh"><h1>Văn phòng agent</h1><p>Vui lòng dùng tài khoản của anh để xem việc.</p></div>';
+ setTimeout(vpMount,0);
+ return `<div id="vpOffice"><div class="vh"><h1>Văn phòng agent</h1><button class="cancel" id="vpReload">Làm mới</button></div>
+ <div id="vpInfo" role="status">Đang tải…</div><section class="vpstage"></section>
+ <section class="card" hidden><div class="line"><h2>Việc đã giao <span id="vpCount"></span></h2>
+ <label class="search"><input type="search" aria-label="Tìm việc" placeholder="Tìm việc"></label></div>
+ <div class="row head"><span>Agent</span><span>Gói thầu</span><span>Yêu cầu</span><span>Người giao</span><span>Lúc giao</span><span>Trạng thái</span><span>Kết quả</span></div>
+ <div id="vpRows"></div></section>
+ <dialog><form><h2></h2><label>Gói thầu<select></select></label>
+ <label>Yêu cầu<textarea required maxlength="2000" rows="5"></textarea></label><p role="alert"></p>
+ <div class="line"><button class="cancel" type="button">Hủy</button><button class="primary"></button></div></form></dialog>
+ <dialog><h2>Kết quả</h2><p></p><button class="primary">Đóng</button></dialog></div>`;
+}
+function vpMount(){
+ const root=document.getElementById("vpOffice");
+ if(!root||root.dataset.ready)return;
+ root.dataset.ready="1";
+ const uid=NGApp.uid,valid=()=>root.isConnected&&uid===NGApp.uid&&!NGApp.as&&!NGApp.guest;
+ const admin=()=>valid()&&NGApp.crole==="admin";
+ const find=s=>root.querySelector(s),stage=find(".vpstage"),info=find("#vpInfo"),rows=find("#vpRows"),
+ search=find("input"),reload=find("#vpReload"),[dlg,out]=root.querySelectorAll("dialog"),
+ form=find("form"),pkg=find("select"),task=find("textarea"),send=find("form .primary"),err=find("form p");
+ const states=["Chờ máy","Đang làm","Xong"],agents=VP_AG.map(a=>({...a})),byId=id=>agents.find(a=>a.id===id);
+ const badge=(state,cls)=>`<span class="${cls} s${states.indexOf(state)}">${esc(state)}</span>`;
+ let jobs=[],packages=[],selected,busy=false;
+ const title=id=>packages.find(g=>g.id===id)?.name||id||"—";
+ function draw(){
+   stage.classList.toggle("owner",admin());
+   stage.innerHTML=vpSky()+agents.map((a,i)=>{
+     const j=jobs.find(j=>j.agent===a.id),disabled=a.live?"":"disabled";
+     return `<article style="--zc:${a.color}">
+     ${admin()?`<button class="switches" role="switch" aria-label="${a.name}" aria-checked="${a.live}"><span>${a.live?"Bật":"Tắt"}</span><i></i></button>`:""}
+     <button class="pick" ${disabled}>${vpScene(a,a.color)}<svg class="mini" viewBox="-52 -46 104 102" aria-hidden="true">${vpHead(0,0,1,a.live,a.color)}</svg>
+     <b>${a.name}</b><small>${j?esc(j.goi?title(j.goi):j.noi_dung):"Chưa có việc"}</small>
+     ${a.live&&j?badge(j.trang_thai,"tag"):`<span class="tag s${a.live?2:3}">${a.live?"Đã bật":"Đã tắt"}</span>`}</button>
+     <div class="actions"><button class="assign" ${disabled}>${a.action}</button>${result(j,"result")}</div></article>`;
+   }).join("");
+   stage.querySelectorAll("article").forEach((node,i)=>{
+     const a=agents[i],sw=node.querySelector(".switches");
+     if(sw)sw.onclick=()=>toggle(a);
+     node.querySelectorAll(".pick,.assign").forEach(btn=>btn.onclick=()=>open(a));
+   });
+   list();
+ }
+ function result(j,c){return j?.trang_thai==="Xong"&&j.ket_qua?`<button class="${c}" data-vpres="${jobs.indexOf(j)}">Xem kết quả</button>`:""}
+ root.addEventListener("click",e=>{
+   const b=e.target.closest("[data-vpres]");if(!b||!valid())return;
+   const j=jobs[b.dataset.vpres];out.querySelector("p").textContent=j.noi_dung+"\n\n"+j.ket_qua;out.showModal();
+ });
+ out.querySelector("button").onclick=()=>out.close();
+ function list(){
+   const q=search.value.trim().toLowerCase(),who=NGApp.name||"Tôi";
+   const filtered=jobs.filter(j=>[byId(j.agent).name,title(j.goi),j.noi_dung,who,j.trang_thai].join(" ").toLowerCase().includes(q));
+   find("#vpCount").textContent=filtered.length;
+   rows.innerHTML=filtered.map(j=>`<div class="row"><b>${byId(j.agent).name}</b><span class="pkg">${esc(title(j.goi))}</span><span class="task">${esc(j.noi_dung)}</span><span class="who">${esc(who)}</span><time>${new Date(j.luc_giao).toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"short"})}</time>${badge(j.trang_thai,"status")}${result(j,"link")}</div>`).join("")||`<p>${q?"Không tìm thấy việc.":"Chưa giao việc nào."}</p>`;
+ }
+ search.oninput=list;
+ async function load(message=""){
+   if(!valid()||busy)return;
+   busy=reload.disabled=true;
+   try{
+     const sb=NGB.sb(),[cfg,history]=await Promise.all([
+       sb.from("vp_agent").select("agent,bat"),
+       sb.from("vp_viec").select("id,agent,goi,noi_dung,luc_giao,trang_thai,ket_qua").eq("nguoi_giao",uid).order("luc_giao",{ascending:false}).limit(100)
+     ]);
+     if(!valid())return;
+     if(cfg.error||history.error||!agents.every(a=>cfg.data.some(r=>r.agent===a.id)))throw Error();
+     agents.forEach(a=>a.live=cfg.data.find(r=>r.agent===a.id).bat);
+     packages=dtXem()&&!window.NGDT_LOCAL?(window.NGDT||[]).map(g=>({id:g.id,name:[g.code,g.name].filter(Boolean).join(" · ")})):[];
+     jobs=history.data;
+     draw();find(".card").hidden=false;
+     info.textContent=message||(jobs.length===100?"Hiển thị 100 việc gần nhất của anh.":"");
+   }catch{
+     stage.replaceChildren();find(".card").hidden=true;
+     info.textContent=message+" Không tải được văn phòng. Bấm Làm mới để thử lại.";
+   }finally{busy=reload.disabled=false}
+ }
+ reload.onclick=()=>load();
+ async function toggle(a){
+   if(!admin()||busy)return;
+   busy=reload.disabled=true;
+   try{
+     const r=await NGB.sb().from("vp_agent").update({bat:!a.live}).eq("agent",a.id).eq("bat",a.live).select("bat").single();
+     if(r.error)throw Error();
+     if(valid()){a.live=r.data.bat;draw();info.textContent=""}
+   }catch{info.textContent="Chưa đổi được công tắc. Hãy làm mới trang."}
+   finally{busy=reload.disabled=false}
+ }
+ function open(a){
+   if(!valid()||busy||!a.live)return;
+   selected=a;form.reset();err.textContent="";
+   form.querySelector("h2").textContent=a.action+" · "+a.name;
+   pkg.required=a.action!=="Hỏi";
+   pkg.innerHTML='<option value="">'+(pkg.required?"Chọn gói":"Không chọn gói")+'</option>';
+   packages.forEach(g=>pkg.add(new Option(g.name,g.id)));
+   send.textContent=a.action;send.disabled=pkg.required&&!packages.length;
+   if(send.disabled)err.textContent="Chưa có gói thầu trên máy chủ mà anh được xem.";
+   dlg.showModal();
+ }
+ find("form .cancel").onclick=()=>{if(!busy)dlg.close()};
+ dlg.oncancel=e=>{if(busy)e.preventDefault()};
+ form.onsubmit=async e=>{
+   e.preventDefault();
+   if(!valid()||busy||!selected.live||send.disabled)return;
+   const content=task.value.trim();if(!content){err.textContent="Vui lòng nhập yêu cầu.";return}
+   busy=send.disabled=reload.disabled=true;
+   try{
+     const r=await NGB.sb().from("vp_viec").insert({agent:selected.id,goi:pkg.value||null,noi_dung:content}).select("id,trang_thai").single();
+     if(r.error||!r.data)throw Error();
+     dlg.close();
+   }catch{err.textContent="Chưa xác nhận được việc. Hãy kiểm tra danh sách và trạng thái agent trước khi gửi lại.";return}
+   finally{busy=send.disabled=reload.disabled=false}
+   await load("Đã gửi yêu cầu.");
+ };
+ load();
+}
 function route(){let h=(location.hash||"#trang-chu").slice(1);if(h==="du-an"){h="trang-chu";try{history.replaceState(null,"","#trang-chu")}catch(e){}setTimeout(()=>{try{ngGoOpen()}catch(e){}},250)}if(["ban-tin","duyet","bao-cao"].includes(h)&&(h==="bao-cao"?pqTop(h):hnXem())<1)h="du-an";let top="tong-quan",html="";cur=null;
   if(h==="trang-chu"||h==="tong-quan"){top="trang-chu";if(!canOv()){html=ngHome();setTimeout(ngHomeGo,0)}}
   else if(h==="du-an"){top="du-an";html=projList()}
