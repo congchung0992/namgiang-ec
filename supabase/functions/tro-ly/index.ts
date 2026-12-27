@@ -23,7 +23,7 @@ const CONG_CU: [keyof typeof C, string, Record<string, z.ZodType>][] = [
 ];
 
 Deno.serve(pipeline([withOAuthProtectedResource(), withSupabase({ auth: "user" })], async (req: Request, { supabase }: { supabase: unknown }) => {
-  if (await chanAgent(req)) return new Response("forbidden", { status: 403 });
+  if (await chanAgent(req, "GET")) return new Response("forbidden", { status: 403 });
   return createMcpHandler(() => {
     const server = new McpServer({ name: "tro-ly-nam-giang", version: "0.2.0" });
     for (const [ten, moTa, vao] of CONG_CU) {
