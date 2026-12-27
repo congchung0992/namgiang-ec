@@ -75,6 +75,8 @@ Deno.serve(async (req) => {
     if (action === "ban" || action === "unban" || action === "delete") return json({ error: "forbidden" }, 403);
     const { data: t } = await admin.from("profiles").select("is_board,role").eq("id", uid).maybeSingle();
     if (t?.is_board || t?.role === "admin" || t?.role === "tgd") return json({ error: "forbidden" }, 403);
+    // HCNS không đặt lại mật khẩu, sửa thông tin của GĐ dự án, kế toán: đổi được mật khẩu là vào được giá vốn và bước duyệt (27/12/2026)
+    if (["gd", "kt", "ktvt"].includes(t?.role) && uid !== who.user.id) return json({ error: "forbidden" }, 403);
   } else if (!sysAdmin && uid !== who.user.id && ["password", "ban", "unban", "delete"].includes(action)) {
     // Ban giám đốc khác (TGĐ…): không đặt lại mật khẩu, khoá, xoá tài khoản Ban giám đốc khác; chỉ Admin quản trị hệ thống làm được (bảo mật 17/11/2026)
     const { data: t } = await admin.from("profiles").select("is_board,role").eq("id", uid).maybeSingle();
