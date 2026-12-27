@@ -49,8 +49,16 @@ export async function don_gia_goc(db: Db, a: { tu_khoa?: string; ma?: string; tr
 // Dòng chưa có giá, đúng như cột "Dòng chưa có giá" trên web (dtDong/dtCong trong index.html)
 export function chuaCoGia(d: any, l: any, goc: Map<string, any>) {
   const e = d.gia?.[l.code] ?? {};
-  if (e.tv != null || e.tn != null) return false;
   const pt = e.c ? d.dg?.pt?.[e.c] : null;
+  // Nhập tay một thành phần mà thành phần còn lại trong phân tích thiếu giá thì dòng vẫn chưa có giá.
+  if (e.tv != null || e.tn != null) {
+    const miss: any = {};
+    for (const x of pt?.l ?? []) {
+      const r = d.dg.tn?.[x.ma] ?? {};
+      if (r.g == null || x.dm == null) miss[r.loai || "VL"] = 1;
+    }
+    return !!((e.tv == null && miss.VL) || (e.tn == null && (miss.NC || miss["MÁY"])));
+  }
   if (!pt) return e.g == null;
   const co: any = {}, miss: any = {};
   for (const x of pt.l) {
