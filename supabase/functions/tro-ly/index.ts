@@ -18,12 +18,14 @@ const CONG_CU: [keyof typeof C, string, Record<string, z.ZodType>][] = [
   ["tien_do", "Tiến độ kế hoạch của một dự án tính đến một ngày: đang làm gì, sắp bắt đầu gì.", { du_an: z.string(), ngay: z.string().optional().describe("dd/mm/yyyy, mặc định hôm nay") }],
   ["ho_so", "Tìm tệp hồ sơ theo dự án, tên hoặc tóm tắt. Chỉ tệp có da_doc_chu mới đọc được nội dung.", { du_an: z.string().optional(), tu_khoa: z.string().optional(), trang }],
   ["doc_ho_so", "Đọc nội dung chữ của một hồ sơ theo file_id (lấy từ ho_so).", { file_id: z.string(), trang }],
+  ["tim_bai", "Tìm bài trong kho kiến thức xây dựng (thi công, bóc khối lượng, đấu thầu, biện pháp, đọc bản vẽ, phần mềm). Gõ có dấu hay không dấu đều được.", { tu_khoa: z.string(), trang }],
+  ["doc_bai", "Đọc một bài trong kho kiến thức theo duong_dan (lấy từ tim_bai).", { duong_dan: z.string(), trang }],
 ];
 
 Deno.serve(pipeline([withOAuthProtectedResource(), withSupabase({ auth: "user" })], async (req: Request, { supabase }: { supabase: unknown }) => {
   if (await chanAgent(req)) return new Response("forbidden", { status: 403 });
   return createMcpHandler(() => {
-    const server = new McpServer({ name: "tro-ly-nam-giang", version: "0.1.0" });
+    const server = new McpServer({ name: "tro-ly-nam-giang", version: "0.2.0" });
     for (const [ten, moTa, vao] of CONG_CU) {
       server.registerTool(ten, { description: moTa, inputSchema: z.object(vao), annotations: { readOnlyHint: true } }, async (a: unknown) => {
         try {
